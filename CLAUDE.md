@@ -60,6 +60,14 @@ reports in unique run folders; promote assets to assets/ only after validation.
 Record versions, hashes, licenses and timings. Do not claim Mac performance,
 render quality, CI success or export success from Windows headless tests.
 
+## Where the project lives (owner decision, 2026-12-15)
+
+The project now lives **only on the owner's Mac** (`~/neonbabes`). Work locally. Do **not**
+push, pull or use GitHub (slow internet/VPN; one-person project). Keep committing to the
+**local** git repository after each working change, so every change can be undone.
+GitHub Actions CI no longer runs: run the Verification commands locally instead.
+Recommend Time Machine for off-machine backup.
+
 ## Local reasoning and GitHub
 
 Claude Code's local tools do not make Anthropic model inference local. If strictly

@@ -104,6 +104,10 @@ def make(h, d, run_dir, args):
     deadline = started + (d["max_seconds"] or d.get("stall_guard_seconds", 7200))
     env = os.environ.copy()
     env.update(PYTORCH_ENABLE_MPS_FALLBACK="1", HF_HUB_DISABLE_TELEMETRY="1")
+    # Owner: use the whole machine. Let CPU-side libraries (torch, numpy/Accelerate, OpenMP) take all cores.
+    cores = str(os.cpu_count() or 8)
+    for var in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        env.setdefault(var, cores)
     models = ai_config().get("hy3dgen_models")  # local Hunyuan weights, e.g. fetched from ModelScope
     if models:
         env["HY3DGEN_MODELS"] = str((AI / models).resolve())

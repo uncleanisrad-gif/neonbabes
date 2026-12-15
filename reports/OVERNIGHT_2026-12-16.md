@@ -61,10 +61,17 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   child joints so our animation drives it. Arm-in-body (lower = better): walk 4.3% vs auto-rig 11.9%, run 4.6 vs
   12.0, idle 4.2 vs 12.2. Valid game GLB 19.6k tris (assets/characters/candidates/st_heroine_game.glb).
   Side-by-side clip reports/look_test/autorig_vs_skintokens.mp4. Hair bones not yet animated (secondary motion next).
-- 03:20 Motion quality, new metric: motion_check now also reports mesh tearing (torn_edges_pct = edges stretched
+- 02:55 Motion quality, new metric: motion_check now also reports mesh tearing (torn_edges_pct = edges stretched
   >2x; stretch_p999). Raw SkinTokens weights tear the long dress (run 1.09%, dress shatters in renders); auto-rig
   0.05%. HYBRID = SkinTokens skeleton + smooth voxel-proxy heat weights (tools/blender/reweight.py):
   heroine walk arm-in-body 6.3% (auto-rig 11.9%), torn 0.036% (raw ST 0.55%); dress bends instead of shattering
   (reports/characters/skintokens_test/rwpose_sheet.png). Hair now has secondary motion (lagged sway per chain
   link, animate_humanoid.py) and streams back on the run. Round-2 suite style line without "city" (barrier concept
   had a skyline merged into it).
+- 03:05 RIG TOURNAMENT (tools/characters/rig_tournament.py): builds auto-rig, SkinTokens, hybrid; animates and
+  measures each; keeps the lowest score (arm-in-body walk+run + 20 x torn-edge %). Heroine: auto 13.1 (arm 12.0
+  for walk+run, torn 0.05) beats hybrid 20.8 and raw SkinTokens 46.0 (torn 1.8). The UV-seam weld made the auto-rig
+  much better (walk ~6% vs 11.9% in v4). Thug (earlier numbers): raw SkinTokens would win (23.9 vs 28.9). No method
+  wins everywhere, so selection is automatic. 212 s per character for all three candidates.
+- 03:05 Hunyuan 3.6 car (last-but-one free credit, 500k option): 8k collapse looks crashed; 15k with planar merge
+  first is clean (prep_static --planar 2). assets/environment/candidates/car_hatchback_game.glb, valid.

@@ -46,3 +46,18 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
 - Shape batch 1 done (see 01:20). Downloads: Qwen-Image-2512 (54 GB) done, HY-Motion + CLIP done,
   Qwen-Image-Edit-2511 / TRELLIS.2 / Qwen3-8B in progress; SkinTokens VAE re-downloading (was corrupted by a duplicate curl).
 - Scores 01:35 (strict rubric): concept 35, turnaround 0, shape 25, proportions 20, texture 15, rig 10, motion 10, in-game 15.
+- 01:45 Stance: legs pulled in, idle feet 0.50 -> 0.34 m (hips 0.31). New finding: walk toe sinks 12 cm into the floor -> add foot-ground check + fix.
+- 01:55 Foot grounding per frame (idle/walk/run/spin): lowest foot now constant at rest height (walk dipped 8 cm). All three Hunyuan characters rebuilt (v4: arms 52, legs in, grounded) and valid.
+- 02:10 prep_static.py (static game version of an external GLB): thug 1.99M -> 7,838 tris, 1024 px textures, valid, texture intact (sheet reports/assets/prep_static_test/sheet.png) = PS2-class budget with better-than-PS2 look. Weld UV-seam splits before decimating (otherwise stalls 30% over). Concept-only batch for the 10 remaining suite assets running.
+- 02:25 BIG FIX: weld UV-seam splits before decimation in the auto-rig removes the hair smear + dress speckles (were texture-seam cracks). Heroine clean at 40k/20k/12k (reports/characters/budget_ladder_heroine/). All three characters rebuilt at 20k triangles (v5), valid. SkinTokens VAE re-downloaded, sha256 OK.
+- 02:40 Z-Image A/B complete (9 variants, reports/characters/image_ab_zimage_quality_1a246eb8/sheet.png). Causes of the cheap-AI look: (1) resolution 512x768 -> red
+  shadow blotches, sticker halos, muddy hands; fixed at 832x1248. (2) long stacked style prompt -> crossed legs / pose
+  errors; a short plain style line fixes the stance. No visible gain from 50 steps, bf16, guidance 3/5 or dropping the
+  negative prompt. Turbo q8 at 832x1248 = 26 s and clean (best for 3D input). NEW DEFAULTS: heroines.json 832x1248;
+  tools/local_ai/config.local.json (git-ignored) Turbo --quantize 8 (was 4).
+- 02:50 SkinTokens (learned rigging, VAST-AI) RUNS ON THE MAC GPU: 13 s inference, 52 s end to end
+  (tools/characters/skintokens_rig.sh; patches: autocast to mps, no dataloader workers, sdpa). Its skeleton has
+  31 joints incl. a 9-bone hair chain; tools/blender/name_skeleton.py names it humanoid and aims bone tails at
+  child joints so our animation drives it. Arm-in-body (lower = better): walk 4.3% vs auto-rig 11.9%, run 4.6 vs
+  12.0, idle 4.2 vs 12.2. Valid game GLB 19.6k tris (assets/characters/candidates/st_heroine_game.glb).
+  Side-by-side clip reports/look_test/autorig_vs_skintokens.mp4. Hair bones not yet animated (secondary motion next).

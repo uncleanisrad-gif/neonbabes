@@ -1,5 +1,5 @@
 diff --git a/demo.py b/demo.py
-index a2cb3a2..293044b 100755
+index a2cb3a2..6a48920 100755
 --- a/demo.py
 +++ b/demo.py
 @@ -15,6 +15,7 @@ from torch import Tensor
@@ -19,6 +19,17 @@ index a2cb3a2..293044b 100755
      assert model.tokenizer_config is not None
      tokenizer = get_tokenizer(**model.tokenizer_config)
      transform = Transform.parse(**model.transform_config["predict_transform"])
+@@ -169,8 +170,8 @@ def run_rig(
+     dataset_config = DatasetConfig.parse(
+         shuffle=False,
+         batch_size=1,
+-        num_workers=1,
+-        pin_memory=True,
++        num_workers=0,  # Mac port: worker processes cannot share MPS tensors
++        pin_memory=False,
+         persistent_workers=False,
+         datapath=datapath,
+     ).split_by_cls()
 @@ -188,7 +189,7 @@ def run_rig(
  
      for i, batch in tqdm(enumerate(dataloader), total=len(dataloader)):
@@ -41,8 +52,30 @@ index 2174de3..bf6c6d0 100755
  
  def get_hostname():
      import socket
+diff --git a/src/model/skin_vae_model.py b/src/model/skin_vae_model.py
+index a2b4e88..f17c3ef 100755
+--- a/src/model/skin_vae_model.py
++++ b/src/model/skin_vae_model.py
+@@ -136,7 +136,7 @@ class SkinVAEModel(ModelSpec):
+             uniform_skin=uniform_skin,
+         )
+     
+-    @torch.autocast(device_type='cuda', dtype=torch.bfloat16)
++    @torch.autocast(device_type=__import__('os').environ.get('SKINTOKENS_DEVICE', 'mps'), dtype=torch.bfloat16)
+     def training_step(self, batch: Dict) -> Dict:
+         raise NotImplementedError()
+     
+@@ -171,7 +171,7 @@ class SkinVAEModel(ModelSpec):
+     def forward(self, batch: Dict) -> Dict:
+         return self.training_step(batch=batch)
+ 
+-    @torch.autocast('cuda', dtype=torch.bfloat16)
++    @torch.autocast(__import__('os').environ.get('SKINTOKENS_DEVICE', 'mps'), dtype=torch.bfloat16)
+     def predict_step(self, batch: Dict) -> Dict:
+         vertices: Tensor = batch['vertices'].float() # (B, N, 3)
+         num_bones: List[int] = batch['num_bones']
 diff --git a/src/model/tokenrig.py b/src/model/tokenrig.py
-index ab35e3f..fafd276 100755
+index ab35e3f..8d8208c 100755
 --- a/src/model/tokenrig.py
 +++ b/src/model/tokenrig.py
 @@ -106,7 +106,7 @@ class TokenRig(ModelSpec):
@@ -54,6 +87,24 @@ index ab35e3f..fafd276 100755
          
          self.output_proj = nn.Sequential(
              nn.Linear(self.mesh_encoder.width, self.hidden_size),
+@@ -147,7 +147,7 @@ class TokenRig(ModelSpec):
+         rate = (self.global_step-start_steps) / (end_steps-start_steps)
+         return min(max((1.0-math.cos(math.pi * rate))/2, 0), 1)
+ 
+-    @torch.autocast(device_type='cuda', dtype=torch.bfloat16)
++    @torch.autocast(device_type=__import__('os').environ.get('SKINTOKENS_DEVICE', 'mps'), dtype=torch.bfloat16)
+     def training_step(self, batch: Dict) -> Dict:
+         raise NotImplementedError()
+     
+@@ -191,7 +191,7 @@ class TokenRig(ModelSpec):
+             start_tokens_list.append(start_tokens)
+         return start_tokens_list
+     
+-    @torch.autocast(device_type='cuda', dtype=torch.bfloat16)
++    @torch.autocast(device_type=__import__('os').environ.get('SKINTOKENS_DEVICE', 'mps'), dtype=torch.bfloat16)
+     def generate(
+         self,
+         vertices: Tensor,
 diff --git a/src/server/spec.py b/src/server/spec.py
 index f2ca6d7..a4c5ba8 100755
 --- a/src/server/spec.py

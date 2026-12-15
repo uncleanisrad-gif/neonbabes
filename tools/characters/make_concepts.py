@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Render a batch of 2D character concepts locally (stage 1 only) and a labelled contact sheet.
+
+Usage: python3 tools/characters/make_concepts.py tools/characters/concepts/mei_round1.json [--only 01_courier ...]
+
+Uses the same local image model, settings and A-pose framing as make_heroine.py, so a chosen
+concept can go straight into image-to-3D. Runs serially (one GPU job at a time), offline unless
+--allow-downloads. Output: reports/characters/concepts_<name>_<id>/ with one PNG per concept,
+concepts.json (prompts, seeds, seconds, hashes, failures) and contact_sheet.png.
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import make_heroine as mh  # noqa: E402
+
+
+def image_argv(cfg, d, prompt, seed, out):
+    return [mh.AI / cfg["image_executable"], "--model", cfg["image_model"],
+            "--prompt", f'{d["common_prompt"]} {prompt}', "--seed", seed, "--steps", "9",
+            "--width", d["image_width"], "--height", d["image_height"], "--output", out,
+            *cfg.get("image_extra_args", [])]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("spec")
+    p.add_argument("--only", nargs="*", help="concept ids to render (default: all)")
+    p.add_argument("--allow-downloads", action="store_true")
+    p.add_argument("--max-seconds-each", type=int, default=300)
+    args = p.parse_args()
+
+    spec = json.loads(Path(args.spec).read_text())
+    data = json.loads((HERE / "heroines.json").read_text())
+    d = {**data["defaults"], "common_prompt": data["common_prompt"]}
+    cfg = mh.ai_config()
+    concepts = [c for c in spec["concepts"] if not args.only or c["id"] in args.only]
+    out = mh.ROOT / "reports/characters" / f"concepts_{Path(args.spec).stem}_{uuid.uuid4().hex[:8]}"
+    out.mkdir(parents=True)
+    (out / ".gdignore").write_text("")
+
+    env = dict(os.environ, HF_HUB_DISABLE_TELEMETRY="1")
+    if not args.allow_downloads:
+        env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    results, started = [], time.monotonic()
+    for c in concepts:
+        seed = c.get("seed", spec.get("seed", 101))
+        png = out / f"{c['id']}.png"
+        argv = list(map(str, image_argv(cfg, d, c["prompt"], seed, png)))
+        t = time.monotonic()
+        try:
+            r = subprocess.run(argv, cwd=mh.AI, env=env, capture_output=True, text=True,
+                               timeout=args.max_seconds_each)
+            ok = r.returncode == 0 and png.exists()
+            err = None if ok else (r.stdout + r.stderr)[-800:]
+        except subprocess.TimeoutExpired:
+            ok, err = False, f"timed out after {args.max_seconds_each} s"
+        rec = {**c, "seed": seed, "ok": ok, "seconds": round(time.monotonic() - t, 1)}
+        if ok:
+            rec["sha256"] = hashlib.sha256(png.read_bytes()).hexdigest()
+        else:
+            rec["error"] = err
+        results.append(rec)
+        print(f"{c['id']}: {'ok' if ok else 'FAILED'} {rec['seconds']} s", flush=True)
+
+    report = {"spec": str(Path(args.spec).resolve()), "image_model": cfg["image_model"],
+              "image_extra_args": cfg.get("image_extra_args", []), "common_prompt": d["common_prompt"],
+              "total_seconds": round(time.monotonic() - started, 1),
+              "art_quality": "not_evaluated", "concepts": results}
+    (out / "concepts.json").write_text(json.dumps(report, indent=2))
+
+    made = [r for r in results if r["ok"]]
+    if made:  # Pillow lives in the image environment, not the system Python
+        py = mh.AI / ".venvs/images/bin/python"
+        subprocess.run([str(py), "-I", str(HERE / "contact_sheet.py"), str(out / "contact_sheet.png"),
+                        *[f"{out / (r['id'] + '.png')}|{r['id'][:2]}  {r['title']}" for r in made]], check=True)
+    print("report:", out)
+    return 0 if len(made) == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

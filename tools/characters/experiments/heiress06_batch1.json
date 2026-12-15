@@ -1,0 +1,12 @@
+{
+ "name": "heiress06_batch1",
+ "concept_image": "reports/characters/concepts_heroines_round4_turbo_414393d1/06_heiress.png",
+ "concept_rgba": "reports/characters/flat_tests/06_rgba.png",
+ "runs": [
+  {"id": "mt_s102_o256_st30", "preset": "mini-turbo", "seed": 102, "steps": 30, "octree": 256},
+  {"id": "mt_s102_o256_st30_fit", "preset": "mini-turbo", "seed": 102, "steps": 30, "octree": 256, "fit_silhouette": true},
+  {"id": "mt_s102_o384_st50_fit", "preset": "mini-turbo", "seed": 102, "steps": 50, "octree": 384, "fit_silhouette": true},
+  {"id": "mt_s104_o384_st50_fit", "preset": "mini-turbo", "seed": 104, "steps": 50, "octree": 384, "fit_silhouette": true},
+  {"id": "mt_s105_o512_st50_fit", "preset": "mini-turbo", "seed": 105, "steps": 50, "octree": 512, "fit_silhouette": true}
+ ]
+}

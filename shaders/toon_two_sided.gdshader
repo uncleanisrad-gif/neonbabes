@@ -11,6 +11,8 @@ uniform float rim_strength = 0.35;
 uniform float rim_width = 0.3;
 // Characters: neon point lights tint instead of blowing out light clothing (owner, 2026-12-16).
 uniform float point_light_scale = 1.0;
+// 1 = rim tinted by the surface colour (old look); lower keeps dark-clothed characters readable at night.
+uniform float rim_albedo_mix = 1.0;
 uniform float point_light_cap = 4.0;
 
 void fragment() {
@@ -19,7 +21,7 @@ void fragment() {
 	NORMAL = n;
 	float fresnel = 1.0 - clamp(dot(n, VIEW), 0.0, 1.0);
 	float rim = smoothstep(1.0 - rim_width, 1.0 - rim_width + 0.05, fresnel);
-	EMISSION = rim_color.rgb * rim * rim_strength * ALBEDO;
+	EMISSION = rim_color.rgb * rim * rim_strength * mix(vec3(0.6), ALBEDO, rim_albedo_mix);
 }
 
 void light() {

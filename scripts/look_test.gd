@@ -359,7 +359,7 @@ func _heroine() -> void:
 	add_child(_hero)
 	var model: Node3D = (load(_heroine_path) as PackedScene).instantiate()
 	_hero.add_child(model)
-	ToonMaterials.apply(model, 0.006, 0.35, 0.6)
+	ToonMaterials.apply(model, 0.006, 0.35, 0.6, 0.4)
 	var players := model.find_children("*", "AnimationPlayer", true, false)
 	if players:
 		_anim = players[0] as AnimationPlayer

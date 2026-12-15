@@ -108,6 +108,19 @@ Current pipeline, limitations and verification: [ASSET_PIPELINE.md](ASSET_PIPELI
 | 31: Late-PS2 polish | Medium-poly, smooth, well-textured models. (Open question: its soft, outline-free shading conflicts with picks 2 and 14.) |
 | 34: CRT/VHS layer | Optional filter, plus VHS-style menus and screen transitions |
 
+### Update 2026-12-15: target aesthetic (pending a look test)
+
+Owner's favourites from style study 2 (`tools/characters/concepts/style_study2.json`, entries 03 and 07):
+**a 1990s anime OVA cel painting with modern key-visual crispness**: clean lineart, hard cel shadows,
+soft airbrushed highlights on skin, leather and hair, mature proportions with an hourglass figure.
+The owner wants the whole game in this look if real-time 3D can reach it.
+
+Real-time recipe (Godot): hard 2–3 tone toon ramp, airbrush-style gradient highlight band, outlines with
+varying weight (vertex colour) plus inner lines in textures, cleaned face normals or a face shadow map,
+texture-based hair highlight, colour bleed in the film filter, optional stepped animation.
+Characters need flat-colour textures (no lighting baked in) and extra work on faces.
+Next step: a look test on the placeholder heroine before new characters are made.
+
 ## World (first direction, from the environment references)
 
 A rain-soaked neon megacity at night. The mood comes from late-80s and 90s sci-fi noir,

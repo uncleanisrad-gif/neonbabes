@@ -22,5 +22,14 @@
       "13_modern_anime_2d"
     ],
     "goal": "a balance of these (owner, 2026-12-15)"
+  },
+  "style_study2": {
+    "spec": "tools/characters/concepts/style_study2.json",
+    "engine": "turbo",
+    "favourites": [
+      "03_ova_crisp",
+      "07_keyart_airbrush"
+    ],
+    "decision": "Owner 2026-12-15: wants the whole game in this aesthetic if it can be achieved in real-time 3D (cel shading). Pending a look test."
   }
 }

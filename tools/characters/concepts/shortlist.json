@@ -3,7 +3,24 @@
   "decided": "2026-12-15",
   "mei_round3": {
     "spec": "tools/characters/concepts/mei_round3.json",
-    "keep": ["01_slit_gown", "10_showgirl", "20_kunoichi"],
-    "caution": {"20_kunoichi": "Short white bob + short black gothic dress + thigh-highs reads close to an existing character (2B); change hair and dress silhouette while developing it."}
+    "keep": [
+      "01_slit_gown",
+      "10_showgirl",
+      "20_kunoichi"
+    ],
+    "caution": {
+      "20_kunoichi": "Short white bob + short black gothic dress + thigh-highs reads close to an existing character (2B); change hair and dress silhouette while developing it."
+    }
+  },
+  "style_study1": {
+    "spec": "tools/characters/concepts/style_study1.json",
+    "keep_as_style_references": [
+      "05_fighting_real",
+      "07_anime_3d_2d",
+      "11_voluptuous",
+      "12_ova_cel",
+      "13_modern_anime_2d"
+    ],
+    "goal": "a balance of these (owner, 2026-12-15)"
   }
 }

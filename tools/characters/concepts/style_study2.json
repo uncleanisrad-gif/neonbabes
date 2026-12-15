@@ -1,0 +1,109 @@
+{
+  "_note": "Style study 2 (owner, 2026-12-15): balance the five style references kept from study 1: 05 modern fighting game, 07 3D that looks hand-drawn, 11 exaggerated hourglass, 12 90s anime OVA painting, 13 modern TV anime key art. Same heroine, seed, pose and framing as study 1; each entry blends along four dials: shading (hard cel / cel with airbrushed highlights / glossy), linework (none / thin even / varying ink), face (semi-real / mature OVA / crisp modern anime), body (hourglass, moderate to exaggerated). Style is written first so it weighs more.",
+  "seed": 101,
+  "common_prompt": "",
+  "character": "Full-body view of one adult woman in her early thirties, front view, standing straight in an A-pose with both arms held away from her body, legs apart, both feet visible, plain light grey background, no text, no watermark, nothing else in frame. She has long dark hair with a fringe swept over one eye, red eyes, red lips and a confident expression. Black satin corset top with a plunging neckline and gold trim, high-waisted black leather skirt with a thigh-high slit, black thigh-high stockings, black heeled boots, and a large black and gold mechanical gauntlet on her right forearm.",
+  "concepts": [
+    {
+      "id": "01_cel3d_ink_hourglass",
+      "title": "Hand-drawn 3D + hourglass",
+      "style": "Art style: 3D anime game model made to look hand-drawn, hard two-tone cel shadows, varying-thickness ink outlines, crisp modern anime face, strongly exaggerated hourglass figure with a full bust, tiny waist, wide hips and long legs."
+    },
+    {
+      "id": "02_cel3d_airbrush",
+      "title": "Hand-drawn 3D + OVA airbrush",
+      "style": "Art style: 3D anime model that looks like a hand-painted 1990s anime cel, hard cel shadows with soft airbrushed highlights on skin, leather and metal, varying ink outlines, mature anime face, hourglass figure."
+    },
+    {
+      "id": "03_ova_crisp",
+      "title": "OVA painting + crisp key art",
+      "style": "Art style: anime illustration that mixes a 1990s OVA cel painting with modern key-visual polish, crisp clean lineart, hard cel shadows, airbrushed highlights, mature realistic anime proportions, hourglass figure."
+    },
+    {
+      "id": "04_fighter_cel",
+      "title": "Fighting game + cel shadows",
+      "style": "Art style: modern 3D fighting game character render with semi-realistic anatomy and detailed glossy leather and metal, but skin shaded with hard anime cel shadows and thin dark outlines, exaggerated hourglass figure."
+    },
+    {
+      "id": "05_fighter_ova_grade",
+      "title": "Fighting game in OVA colours",
+      "style": "Art style: modern 3D fighting game render graded like a 1990s anime OVA: slightly muted colours, hard shadow edges, airbrushed highlights, faint film grain and colour bleed, semi-realistic face, hourglass figure."
+    },
+    {
+      "id": "06_keyart_hourglass",
+      "title": "Key art + hourglass",
+      "style": "Art style: modern TV anime key visual, crisp clean lineart, flat colours with one shadow tone and sharp highlights, mature face, heavily exaggerated hourglass figure with a full bust and long legs."
+    },
+    {
+      "id": "07_keyart_airbrush",
+      "title": "Key art + airbrush",
+      "style": "Art style: modern anime key visual with 1990s OVA airbrushed gradients on skin and gloss on leather, crisp lineart, mature sultry face, hourglass figure."
+    },
+    {
+      "id": "08_ova_fighter_anatomy",
+      "title": "OVA with fighter anatomy",
+      "style": "Art style: 1990s cyber-anime OVA cel painting with the strong athletic anatomy of a modern fighting game character, hard shadows, airbrushed highlights, film grain, voluptuous hourglass figure."
+    },
+    {
+      "id": "09_cel3d_glossy_materials",
+      "title": "Cel skin, glossy materials",
+      "style": "Art style: 3D anime model with flat cel-shaded skin and hair and thin ink outlines, while the leather, satin and metal have realistic glossy reflections like a modern fighting game, hourglass figure."
+    },
+    {
+      "id": "10_semireal_face_cel_body",
+      "title": "Semi-real face, cel body",
+      "style": "Art style: 3D game character with a semi-realistic mature face and fully cel-shaded body and costume, hard two-tone shadows, thin outlines, clean saturated anime colours, exaggerated hourglass figure."
+    },
+    {
+      "id": "11_balanced",
+      "title": "Even balance of all five",
+      "style": "Art style: a balanced blend of a modern 3D fighting game, 3D anime that looks hand-drawn and a 1990s anime OVA: semi-realistic volumes, hard cel shadows with airbrushed highlights, clean varying outlines, crisp mature anime face, exaggerated hourglass figure."
+    },
+    {
+      "id": "12_balanced_softer",
+      "title": "Balance, softer shading",
+      "style": "Art style: polished 3D anime game render, soft cel shading with three tones and gentle airbrushed gradients, thin outlines only on the silhouette, mature anime face, hourglass figure, glossy leather."
+    },
+    {
+      "id": "13_balanced_harder",
+      "title": "Balance, harder shading",
+      "style": "Art style: bold 3D anime game render, only two flat shadow tones, thick black ink outlines, strong graphic shapes, crisp modern anime face, exaggerated hourglass figure with long legs."
+    },
+    {
+      "id": "14_rimlight_neon",
+      "title": "Balance + neon rim light",
+      "style": "Art style: 3D anime that looks hand-drawn, hard cel shadows, varying ink outlines, mature anime face, hourglass figure, lit by strong magenta and cyan neon rim lights from both sides like a rainy night city."
+    },
+    {
+      "id": "15_ova_3d_grain",
+      "title": "OVA-look 3D + grain",
+      "style": "Art style: real-time 3D render shaded to imitate a 1990s anime OVA frame: hard shadows, airbrushed highlights, slightly soft focus, film grain, colour bleed, mature realistic anime proportions, hourglass figure."
+    },
+    {
+      "id": "16_keyart_semireal",
+      "title": "Key art + semi-real face",
+      "style": "Art style: anime key visual with crisp lineart and flat cel colours, but a more realistic, mature face with defined cheekbones and glossy lips like a fighting game, hourglass figure."
+    },
+    {
+      "id": "17_moderate_body",
+      "title": "Balance, moderate body",
+      "style": "Art style: 3D anime that looks hand-drawn, hard cel shadows with airbrushed highlights, varying ink outlines, mature anime face, a curvy but more natural athletic hourglass figure."
+    },
+    {
+      "id": "18_extreme_body",
+      "title": "Balance, extreme body",
+      "style": "Art style: 3D anime that looks hand-drawn, hard cel shadows with airbrushed highlights, varying ink outlines, mature anime face, an extremely exaggerated pin-up hourglass figure with a very full bust and very long legs."
+    },
+    {
+      "id": "19_painted_textures",
+      "title": "Cel + painted textures",
+      "style": "Art style: 3D anime game model with hand-painted textures that carry airbrushed shading and highlights, hard cel shadows on top, thin outlines, mature anime face, hourglass figure."
+    },
+    {
+      "id": "20_screenshot_feel",
+      "title": "In-game screenshot feel",
+      "style": "Art style: in-game screenshot of a high-end anime action game, real-time cel shading with hard shadows, clean outlines, subtle bloom on highlights, mature anime face, hourglass figure, slightly lower detail than a cutscene."
+    }
+  ],
+  "negative_prompt": "generic look, plastic doll skin, childlike face, low detail, blurry, deformed hands, extra fingers, extra limbs, text, watermark, logo"
+}

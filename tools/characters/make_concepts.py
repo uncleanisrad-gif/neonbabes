@@ -23,11 +23,22 @@ sys.path.insert(0, str(HERE))
 import make_heroine as mh  # noqa: E402
 
 
-def image_argv(cfg, d, prompt, seed, out):
-    return [mh.AI / cfg["image_executable"], "--model", cfg["image_model"],
-            "--prompt", f'{d["common_prompt"]} {prompt}', "--seed", seed, "--steps", "9",
+def engine(cfg, name):
+    """The default engine is make_heroine's image stage; others come from config "image_engines"."""
+    if not name:
+        return {"executable": cfg["image_executable"], "model": cfg["image_model"], "steps": 9,
+                "extra_args": cfg.get("image_extra_args", []), "negative_prompt": False}
+    return cfg["image_engines"][name]
+
+
+def image_argv(eng, d, prompt, seed, out, negative=None):
+    argv = [mh.AI / eng["executable"], "--model", eng["model"],
+            "--prompt", f'{d["common_prompt"]} {prompt}'.strip(), "--seed", seed, "--steps", eng["steps"],
             "--width", d["image_width"], "--height", d["image_height"], "--output", out,
-            *cfg.get("image_extra_args", [])]
+            *eng.get("extra_args", [])]
+    if negative and eng.get("negative_prompt"):
+        argv += ["--negative-prompt", negative]
+    return argv
 
 
 def main():
@@ -35,7 +46,8 @@ def main():
     p.add_argument("spec")
     p.add_argument("--only", nargs="*", help="concept ids to render (default: all)")
     p.add_argument("--allow-downloads", action="store_true")
-    p.add_argument("--max-seconds-each", type=int, default=300)
+    p.add_argument("--max-seconds-each", type=int, default=600)
+    p.add_argument("--engine", help='an entry of config "image_engines" (default: the Turbo image stage)')
     args = p.parse_args()
 
     spec = json.loads(Path(args.spec).read_text())
@@ -43,8 +55,9 @@ def main():
     # A round may set its own style line; heroines.json's stays the default.
     d = {**data["defaults"], "common_prompt": spec.get("common_prompt", data["common_prompt"])}
     cfg = mh.ai_config()
+    eng = engine(cfg, args.engine)
     concepts = [c for c in spec["concepts"] if not args.only or c["id"] in args.only]
-    out = mh.ROOT / "reports/characters" / f"concepts_{Path(args.spec).stem}_{uuid.uuid4().hex[:8]}"
+    out = mh.ROOT / "reports/characters" / f"concepts_{Path(args.spec).stem}_{args.engine or 'turbo'}_{uuid.uuid4().hex[:8]}"
     out.mkdir(parents=True)
     (out / ".gdignore").write_text("")
 
@@ -57,7 +70,7 @@ def main():
         png = out / f"{c['id']}.png"
         # Style studies keep one character and vary only the style: "style" + spec "character".
         text = " ".join(t for t in (c.get("style"), spec.get("character"), c.get("prompt")) if t)
-        argv = list(map(str, image_argv(cfg, d, text, seed, png)))
+        argv = list(map(str, image_argv(eng, d, text, seed, png, spec.get("negative_prompt"))))
         t = time.monotonic()
         try:
             r = subprocess.run(argv, cwd=mh.AI, env=env, capture_output=True, text=True,
@@ -74,8 +87,8 @@ def main():
         results.append(rec)
         print(f"{c['id']}: {'ok' if ok else 'FAILED'} {rec['seconds']} s", flush=True)
 
-    report = {"spec": str(Path(args.spec).resolve()), "image_model": cfg["image_model"],
-              "image_extra_args": cfg.get("image_extra_args", []), "common_prompt": d["common_prompt"],
+    report = {"spec": str(Path(args.spec).resolve()), "engine": args.engine or "turbo", "engine_settings": eng,
+              "negative_prompt": spec.get("negative_prompt"), "common_prompt": d["common_prompt"],
               "total_seconds": round(time.monotonic() - started, 1),
               "art_quality": "not_evaluated", "concepts": results}
     (out / "concepts.json").write_text(json.dumps(report, indent=2))

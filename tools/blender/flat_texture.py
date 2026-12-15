@@ -63,6 +63,8 @@ if tris0 > opt["--tris"]:
     bpy.ops.object.modifier_apply(modifier=mod.name)
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.dissolve_degenerate(threshold=1e-5)  # collapse leaves zero-area slivers (drone, 2026-12-16)
+bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.quads_convert_to_tris()
 bpy.ops.object.mode_set(mode="OBJECT")
 me = obj.data

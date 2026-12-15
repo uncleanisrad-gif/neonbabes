@@ -100,3 +100,8 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   straight-on orthographic concepts, plus drone and robot dog.
   Strict scores unchanged except texture 22 -> 24 (props valid locally): concept 40, turnaround 0, shape 32,
   proportions 20, texture 24, rig 18, motion 18, in-game 22.
+- 04:58 Round 3 (front orthographic concepts + mirror-back): clearly better texture alignment; street lamp and
+  drone clean, vending front crisp, barrier stripes wrap round (still jagged), robot dog readable. 7/7 valid after
+  flat_texture dissolves degenerate faces. ~265 s per asset fully local (shape 240 s of it).
+  Sheet reports/assets/suite_night1_round3_5a88923d/sheet.png. Round 4 queued: neon sign, bin, dumpster, AC unit,
+  building section, punk biker mob, turret.

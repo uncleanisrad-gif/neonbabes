@@ -1,0 +1,66 @@
+{
+ "name": "night1_round4",
+ "style": "Game asset concept, one isolated object only, whole object fully in frame, straight-on front view at eye level, orthographic, no perspective, centered, plain flat light-grey background, no ground shadow, no text, no scenery. Cel-shaded anime game style, clean outlines, flat colour areas, cyberpunk neon colour accents, PS2-era video game prop.",
+ "image": {
+  "engine": "turbo",
+  "steps": 9,
+  "quantize": 8
+ },
+ "shape": {
+  "preset": "mini-turbo",
+  "steps": 30,
+  "octree": 256
+ },
+ "assets": [
+  {
+   "id": "neon_sign_noodles",
+   "category": "prop",
+   "prompt": "A hanging rectangular neon shop sign box with glowing pink and cyan tubes spelling simple shapes, metal frame.",
+   "longest": 1.6,
+   "seed": 301
+  },
+  {
+   "id": "trash_bin",
+   "category": "prop",
+   "prompt": "A dented metal street rubbish bin with a lid, stickers and a little graffiti.",
+   "longest": 1.0,
+   "seed": 302
+  },
+  {
+   "id": "dumpster",
+   "category": "prop",
+   "prompt": "A large green metal dumpster with a closed lid and wheels.",
+   "longest": 2.0,
+   "seed": 303
+  },
+  {
+   "id": "ac_unit",
+   "category": "prop",
+   "prompt": "A boxy wall-mounted air-conditioner outdoor unit with a round fan grille.",
+   "longest": 0.9,
+   "seed": 304
+  },
+  {
+   "id": "building_section",
+   "category": "environment",
+   "prompt": "A narrow three-storey city building facade section with a shop front, windows, balconies and neon signs.",
+   "longest": 10.0,
+   "seed": 305
+  },
+  {
+   "id": "mob_punk_biker",
+   "category": "character",
+   "prompt": "Full-body standing punk biker gang enemy, adult man, leather jacket with spikes, mohawk, goggles, chain, A-pose, front view.",
+   "height": 1.85,
+   "seed": 306
+  },
+  {
+   "id": "mob_turret",
+   "category": "prop",
+   "prompt": "A small security gun turret on a tripod base with a glowing red sensor.",
+   "longest": 1.2,
+   "seed": 307
+  }
+ ],
+ "_note": "Round 4: same settings as round 3 (front orthographic, mirror-back); new asset types."
+}

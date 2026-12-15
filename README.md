@@ -47,7 +47,7 @@ godot --headless -s res://tests/interactions.gd   # crate and enemy rules
 
 ```bash
 pip install bpy   # Blender as a Python module (needs Python 3.13)
-python tools/assets/run_pipeline.py tools/assets/requests.json   # generate + validate + engine check
+python tools/assets/run_pipeline.py tools/assets/requests.json assets/generated   # generate + validate + engine check
 ```
 
 ## Build the game

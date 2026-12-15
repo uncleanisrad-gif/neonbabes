@@ -436,7 +436,7 @@ func _build_model() -> void:
 	_visual.add_child(pivot)
 	_model = (load(MODEL_PATH) as PackedScene).instantiate()
 	pivot.add_child(_model)
-	ToonMaterials.apply(_model, 0.006)
+	ToonMaterials.apply(_model, 0.006, 0.35, 0.6)
 	for node in _model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		mi.layers = 2

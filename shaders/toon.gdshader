@@ -9,6 +9,9 @@ uniform float band_softness = 0.03;
 uniform vec4 rim_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float rim_strength = 0.35;
 uniform float rim_width = 0.3;
+// Characters: neon point lights tint instead of blowing out light clothing (owner, 2026-12-16).
+uniform float point_light_scale = 1.0;
+uniform float point_light_cap = 4.0;
 
 void fragment() {
 	ALBEDO = albedo.rgb * texture(albedo_texture, UV).rgb;
@@ -22,6 +25,9 @@ void light() {
 	float lit = smoothstep(-band_softness, band_softness, ndl) * ATTENUATION;
 	// Only the main (directional) light fills the dark side with the shade tint;
 	// point lights such as neon signs light only what faces them.
-	vec3 band = LIGHT_IS_DIRECTIONAL ? mix(shade_tint.rgb, vec3(1.0), lit) : vec3(lit);
-	DIFFUSE_LIGHT += band * LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT += mix(shade_tint.rgb, vec3(1.0), lit) * LIGHT_COLOR / PI;
+	} else {
+		DIFFUSE_LIGHT += min(vec3(lit) * LIGHT_COLOR * point_light_scale, vec3(point_light_cap)) / PI;
+	}
 }

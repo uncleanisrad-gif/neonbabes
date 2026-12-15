@@ -9,7 +9,8 @@ const TWO_SIDED := ["Skirt", "Hair"]
 const NO_OUTLINE: Array[String] = []
 
 
-static func apply(root: Node, outline_thickness := 0.004) -> void:
+## point_light_scale/cap < defaults soften neon point lights on characters (light clothing blew out).
+static func apply(root: Node, outline_thickness := 0.004, point_light_scale := 1.0, point_light_cap := 4.0) -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
@@ -17,6 +18,8 @@ static func apply(root: Node, outline_thickness := 0.004) -> void:
 			var name := src.resource_name if src else ""
 			var mat := ShaderMaterial.new()
 			mat.shader = TOON_TWO_SIDED if name in TWO_SIDED else TOON
+			mat.set_shader_parameter("point_light_scale", point_light_scale)
+			mat.set_shader_parameter("point_light_cap", point_light_cap)
 			if src:
 				mat.set_shader_parameter("albedo", src.albedo_color)
 				if src.albedo_texture:

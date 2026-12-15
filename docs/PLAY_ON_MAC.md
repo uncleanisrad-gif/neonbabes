@@ -27,4 +27,3 @@
 | Back / Share | C | CRT filter on/off |
 | Start / Options | Esc | Pause |
 
-Window/fullscreen: Cmd+Ctrl+F (standard macOS full screen).

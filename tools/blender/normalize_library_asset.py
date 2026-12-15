@@ -7,12 +7,20 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
+from topology import blender_measure, damage_errors
+
 args = [a for a in sys.argv[sys.argv.index("--") + 1:]] if "--" in sys.argv else sys.argv[1:]
 src, out = Path(args[0]), Path(args[1])
 max_tris = int(args[2]) if len(args) > 2 else 0
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(src))
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+if not meshes or any(o.type == "ARMATURE" for o in bpy.data.objects):
+    raise ValueError("Static meshes required; rigged assets need a character-specific processor")
+before = blender_measure(meshes)
+if before["repeated_dominant_components"]:
+    raise ValueError("Possible multiple copies in source; select the intended object before normalization")
 pts = [o.matrix_world @ v.co for o in meshes for v in o.data.vertices]
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -31,6 +39,11 @@ if max_tris:
             with bpy.context.temp_override(object=o, active_object=o):
                 bpy.ops.object.modifier_apply(modifier=mod.name)
         print(f"decimated {total} -> {sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)} triangles")
+bpy.context.view_layer.update()
+after = blender_measure(meshes)
+damage = damage_errors(before, after)
+if damage:
+    raise ValueError("; ".join(damage))
 for img in bpy.data.images:
     w, h = img.size
     if max(w, h) > 1024:

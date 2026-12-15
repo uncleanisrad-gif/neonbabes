@@ -1,0 +1,12 @@
+{
+  "id": "stone_owl_statue",
+  "route": "image3d",
+  "backend": "hunyuan",
+  "prompt": "A single squat carved stone owl statue, stylized early-2000s console adventure game art, broad readable shapes, muted warm grey stone, no thin protrusions, whole object visible, centered three-quarter view, plain white background, soft even lighting, no pedestal, no cast shadow, no text, no watermark, no other objects.",
+  "seed": 42,
+  "size_m": 1.0,
+  "triangle_budget": 6000,
+  "texture_limit": 1024,
+  "max_seconds": 600,
+  "fallback": "rock"
+}

@@ -1,144 +1,194 @@
 #!/usr/bin/env python3
-"""Unattended asset pipeline with timing: request -> generate -> validate
-(retry up to 3 times, then fallback) -> Godot import -> engine check.
-
-python3 tools/assets/run_pipeline.py tools/assets/requests.json <report_dir>
-
-Environment variables: BPY_PYTHON (Python with the bpy package), GODOT (Godot 4.6
-binary). Writes <report_dir>/pipeline_report.json and per-asset thumbnails.
+"""Local-only jobs: generate/copy -> Blender validation -> headless Godot.
+BLENDER: application binary. BPY_PYTHON: optional legacy bpy interpreter.
+GODOT: Godot 4.6 binary. No downloads or UI automation; one deadline per job.
 """
+import argparse
+import hashlib
 import json
 import os
+from pathlib import Path
+import re
 import shutil
+import signal
 import subprocess
 import sys
-import tempfile
 import time
-import urllib.request
-from pathlib import Path
+import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
-BPY = os.environ.get("BPY_PYTHON", "python3")
-GODOT = os.environ.get("GODOT", "godot")
-MAX_ATTEMPTS = 3
-GEN_DIR = ROOT / "assets" / "generated"
+GENERATORS = {"vending_machine", "facade_module"}
+CATEGORIES = {"prop", "environment", "character"}
 
 
-UA = {"User-Agent": "asset-pipeline/1.0"}
+def within_root(value):
+    path = (ROOT / value).resolve()
+    if not path.is_relative_to(ROOT):
+        raise ValueError("Asset/source path must stay inside the project")
+    return path
 
 
-def fetch(url, dest=None):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = r.read()
-    if dest is None:
-        return data
-    Path(dest).write_bytes(data)
-
-
-def run(cmd, timeout=600):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    return p.returncode, p.stdout[-4000:] + p.stderr[-4000:]
-
-
-def source_procedural(gen, out, seed):
-    return run([BPY, str(ROOT / "tools/blender/generators" / f"{gen}.py"), str(out), str(seed)])
-
-
-def source_vrm(spec, out, seed):
-    script, base = spec.split("@", 1)
-    return run([BPY, str(ROOT / "tools/blender" / f"{script}.py"), str(ROOT / base if not base.startswith("/") else base), str(out)])
-
-
-def source_polyhaven(asset_id, out, seed):
-    files = json.loads(fetch(f"https://api.polyhaven.com/files/{asset_id}"))
-    g = files["gltf"]["1k"]["gltf"]
-    tmp = Path(tempfile.mkdtemp())
-    gltf_path = tmp / Path(g["url"]).name
-    fetch(g["url"], gltf_path)
-    for rel, info in g.get("include", {}).items():
-        dest = tmp / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        fetch(info["url"], dest)
-    budget = {"prop": 3000, "environment": 8000, "character": 30000}[CURRENT["category"]]
-    return run([BPY, str(ROOT / "tools/blender/normalize_library_asset.py"), str(gltf_path), str(out), str(budget)])
-
-
-SOURCES = {"procedural": source_procedural, "vrm": source_vrm, "polyhaven": source_polyhaven}
-
-
-CURRENT = {}
-
-
-def produce(req, source, out):
-    CURRENT["category"] = req["category"]
-    kind, arg = source.split(":", 1)
-    attempts = []
-    for attempt in range(MAX_ATTEMPTS):
-        t0 = time.time()
-        try:
-            code, log = SOURCES[kind](arg, out, attempt)
-        except Exception as e:  # network or download failure counts as a failed attempt
-            code, log = 1, repr(e)
-        t_gen = time.time() - t0
-        if code != 0 or not out.exists():
-            attempts.append({"source": source, "seed": attempt, "generate_s": round(t_gen, 2), "ok": False, "error": log[-500:]})
+def validate_request(req):
+    if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", req.get("name", "")):
+        raise ValueError("Invalid asset name")
+    if req.get("category") not in CATEGORIES:
+        raise ValueError("Unknown category")
+    seconds = req.get("max_seconds", 600)
+    if type(seconds) is not int or not 30 <= seconds <= 600:
+        raise ValueError("max_seconds must be an integer from 30 to 600")
+    for source in [req.get("source", ""), req.get("fallback")]:
+        if source is None:
             continue
-        t0 = time.time()
-        vjson = out.with_suffix(".validate.json")
-        run([BPY, str(ROOT / "tools/assets/validate_asset.py"), str(out), req["category"], str(vjson)])
-        t_val = time.time() - t0
-        v = json.loads(vjson.read_text()) if vjson.exists() else {"ok": False, "errors": ["validator crashed"]}
-        attempts.append({"source": source, "seed": attempt, "generate_s": round(t_gen, 2), "validate_s": round(t_val, 2),
-                         "ok": v["ok"], "errors": v.get("errors", []), "warnings": v.get("warnings", []),
-                         "triangles": v.get("triangles"), "dimensions_m": v.get("dimensions_m")})
-        if v["ok"]:
-            return True, attempts
-        if kind in ("polyhaven", "vrm"):  # deterministic sources: retrying will not help
+        kind, sep, arg = source.partition(":")
+        if not sep or kind not in {"procedural", "local"}:
+            raise ValueError("Use procedural:<generator> or local:<project-relative.glb>; pre-cache external assets separately")
+        if kind == "procedural" and arg not in GENERATORS:
+            raise ValueError("Generator is not in the supported static-prop set")
+        if kind == "local" and within_root(arg).suffix.lower() != ".glb":
+            raise ValueError("Local source must be a GLB")
+
+
+def blender_command(script, *args):
+    if os.environ.get("BPY_PYTHON"):
+        return [os.environ["BPY_PYTHON"], str(script), *map(str, args)]
+    default = "/Applications/Blender.app/Contents/MacOS/Blender" if sys.platform == "darwin" else "blender"
+    return [os.environ.get("BLENDER", default), "--background", "--factory-startup", "--python-exit-code", "1",
+            "--python", str(ROOT / "tools/blender/run_script.py"), "--", str(script), *map(str, args)]
+
+
+def run(cmd, deadline, log):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("End-to-end deadline exhausted")
+    with log.open("w", encoding="utf-8") as output:
+        p = subprocess.Popen(list(map(str, cmd)), cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
+                             start_new_session=os.name == "posix")
+        try:
+            code = p.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            if os.name == "posix":
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+                if p.poll() is None:
+                    p.kill()
+            p.wait()
+            raise TimeoutError("Stage exceeded the remaining end-to-end deadline")
+    if code:
+        raise RuntimeError(f"Command exited {code}; see {log.name}")
+
+
+def produce(req, source, parent, deadline, attempts):
+    kind, arg = source.split(":", 1)
+    for seed in range(2 if kind == "procedural" else 1):
+        candidate = parent / f"attempt_{len(attempts) + 1}"
+        candidate.mkdir()
+        out = candidate / "asset.glb"
+        entry = {"source": source, "seed": seed, "ok": False}
+        attempts.append(entry)
+        started = time.monotonic()
+        try:
+            if deadline - started <= 0:
+                raise TimeoutError("Generation budget exhausted")
+            if kind == "procedural":
+                run(blender_command(ROOT / "tools/blender/generators" / f"{arg}.py", out, seed),
+                    deadline, candidate / "generation.log")
+            else:
+                src = within_root(arg)
+                shutil.copy2(src, out)
+                entry["source_sha256"] = hashlib.sha256(src.read_bytes()).hexdigest()
+            entry["generate_s"] = round(time.monotonic() - started, 3)
+            if not out.is_file():
+                raise RuntimeError("Generation produced no GLB")
+            validation = candidate / "validate.json"
+            run(blender_command(ROOT / "tools/assets/validate_asset.py", out, req["category"], validation),
+                deadline, candidate / "validation.log")
+            result = json.loads(validation.read_text())
+            if not result.get("ok"):
+                raise RuntimeError("Blender rejected asset")
+            entry.update(ok=True, validation=result)
+            return out
+        except Exception as exc:
+            entry["error"] = str(exc)
+            # Keep the rejection reasons even when the validator exits nonzero.
+            validation = candidate / "validate.json"
+            if validation.is_file():
+                try:
+                    entry["validation"] = json.loads(validation.read_text())
+                except (ValueError, OSError):
+                    pass
+        finally:
+            entry["total_s"] = round(time.monotonic() - started, 3)
+        if deadline <= time.monotonic():
             break
-    return False, attempts
+    return None
 
 
-def main():
-    requests = json.loads(Path(sys.argv[1]).read_text())
-    report_dir = Path(sys.argv[2]).resolve()
-    report_dir.mkdir(parents=True, exist_ok=True)
+def process_job(req, session):
+    parent = session / req["name"]
+    parent.mkdir()
+    started = time.monotonic()
+    deadline = started + req.get("max_seconds", 600)
+    entry = {"name": req["name"], "category": req["category"], "ok": False,
+             "status": "failed", "fallback_used": False, "art_quality": "not_evaluated", "attempts": []}
+    (parent / "request.json").write_text(json.dumps(req, indent=2))
+    try:
+        # Reserve a bounded fraction even for short jobs.
+        reserve = min(60 if req.get("fallback") else 30, req.get("max_seconds", 600) / 3)
+        out = produce(req, req["source"], parent, deadline - reserve, entry["attempts"])
+        entry["source_used"] = req["source"]
+        if out is None and req.get("fallback"):
+            entry.update(fallback_used=True, source_used=req["fallback"])
+            out = produce(req, req["fallback"], parent, deadline - min(20, reserve / 2), entry["attempts"])
+        if out is None:
+            raise RuntimeError("No candidate passed Blender validation")
+        engine_path = parent / "engine.json"
+        godot = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot" if sys.platform == "darwin" else "godot")
+        run([godot, "--headless", "--path", ROOT, "-s", "res://tests/asset_check.gd", "--",
+             engine_path, out, req["category"]], deadline, parent / "engine.log")
+        entry["engine"] = json.loads(engine_path.read_text())
+        if not entry["engine"].get("ok"):
+            raise RuntimeError("Engine rejected asset")
+        entry.update(ok=True, status="fallback" if entry["fallback_used"] else "technical_pass",
+                     output=str(out), sha256=hashlib.sha256(out.read_bytes()).hexdigest())
+    except Exception as exc:
+        entry["error"] = str(exc)
+    entry["total_s"] = round(time.monotonic() - started, 3)
+    entry["within_deadline"] = entry["total_s"] <= req.get("max_seconds", 600)
+    if not entry["within_deadline"]:
+        entry.update(ok=False, status="failed", error="End-to-end deadline exceeded")
+    (parent / "result.json").write_text(json.dumps(entry, indent=2))
+    return entry
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("requests", type=Path)
+    parser.add_argument("report_dir", type=Path)
+    args = parser.parse_args(argv)
+    requests = json.loads(args.requests.read_text())
+    if not isinstance(requests, list) or not requests:
+        raise ValueError("Expected a nonempty array of jobs")
+    for req in requests:
+        validate_request(req)
+    if len({r["name"] for r in requests}) != len(requests):
+        raise ValueError("Duplicate job names")
+    session = args.report_dir.resolve() / ("run_" + uuid.uuid4().hex[:12])
+    session.mkdir(parents=True)
+    (session / ".gdignore").touch()
     results = []
     for req in requests:
-        t_start = time.time()
-        folder = GEN_DIR / req["name"]
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        out = folder / f"{req['name']}.glb"
-        ok, attempts = produce(req, req["source"], out)
-        used = req["source"]
-        if not ok and req.get("fallback"):
-            shutil.rmtree(folder, ignore_errors=True)
-            folder.mkdir(parents=True)
-            ok, more = produce(req, req["fallback"], out)
-            attempts += more
-            used = req["fallback"]
-        entry = {"name": req["name"], "category": req["category"], "source_used": used, "attempts": attempts}
-        if ok:
-            t0 = time.time()
-            code, log = run([GODOT, "--headless", "--path", str(ROOT), "--import"], timeout=900)
-            entry["godot_import_s"] = round(time.time() - t0, 2)
-            t0 = time.time()
-            res = f"res://assets/generated/{req['name']}/{req['name']}.glb:{req['category']}"
-            run(["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", GODOT, "--rendering-driver", "opengl3",
-                 "--path", str(ROOT), "-s", "res://tests/asset_check.gd", "--", str(report_dir), res], timeout=300)
-            entry["engine_check_s"] = round(time.time() - t0, 2)
-            gr = report_dir / "godot_report.json"
-            engine = json.loads(gr.read_text())[0] if gr.exists() else {"ok": False, "errors": ["engine check crashed"]}
-            gr.unlink(missing_ok=True)
-            entry["engine"] = engine
-            ok = engine.get("ok", False)
-        entry["ok"] = ok
-        entry["total_s"] = round(time.time() - t_start, 2)
-        results.append(entry)
-        print(json.dumps({k: entry[k] for k in ("name", "ok", "source_used", "total_s")}), flush=True)
-    (report_dir / "pipeline_report.json").write_text(json.dumps(results, indent=1))
+        results.append(process_job(req, session))
+        (session / "pipeline_report.json").write_text(json.dumps(results, indent=2))
+        print(json.dumps({k: results[-1][k] for k in ("name", "status", "total_s")}), flush=True)
+    print(f"Report: {session / 'pipeline_report.json'}")
+    if any(not r["ok"] for r in results):
+        return 1
+    return 2 if any(r["fallback_used"] for r in results) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

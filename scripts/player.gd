@@ -159,6 +159,18 @@ func respawn(at: Vector3) -> void:
 	_long_jump = false
 	_gliding = false
 	dead = false
+	# A respawn starts a fresh movement state, including airborne spawns.
+	_coyote = 0.0
+	_jump_held_rising = false
+	_air_jumps_used = 0
+	_air_spin_used = false
+	_dash_used = false
+	_crouching = false
+	_power_slam = false
+	_was_on_floor = false
+	_spun_targets.clear()
+	_scale_current = Vector3.ONE
+	_yaw = 0.0
 	_visual.visible = true
 	_shadow.visible = true
 	reset_physics_interpolation()

@@ -1,57 +1,66 @@
-# Neon Heroines (working title)
+# Neon Heroines — revised prototype handoff
 
-A late-90s-style 3D corridor platformer with cel-shading and three swappable heroines.
-Made in Godot 4.6. See [docs/DESIGN.md](docs/DESIGN.md) for the design.
+A Godot **4.6** corridor platformer with three swappable anime heroines, controller
+play, cel shading and a rainy neon city. The current heroine is a licensed animated
+placeholder. The original design and gameplay are preserved.
 
-## Play the prototype
+This revision integrates the local asset-production research, corrects portability
+and validation issues, and stops before new content expansion. See
+[review and changes](docs/REVISION_REVIEW.md), [handoff](docs/HANDOFF.md),
+[local workflow](docs/LOCAL_WORKFLOW.md), and [questions for the owner](docs/NEXT_QUESTIONS.md).
 
-**Mac (from the build zip):** see [docs/PLAY_ON_MAC.md](docs/PLAY_ON_MAC.md).
+## Run from source
 
-**From source (any computer):**
-1. Install **Godot 4.6** (standard, not .NET) from https://godotengine.org/download
-2. Open Godot, click **Import**, and pick this folder's `project.godot`.
-3. Press **F5** (or the ▶ button). Plug in a controller first.
+Install the standard Godot 4.6 build from the [official archive](https://godotengine.org/download/archive/4.6-stable/).
+From this directory:
 
-Controls are listed in the design doc and shown on a sign at the start of the level.
-
-## Project layout
-
-```
-scenes/main.tscn        entry scene (builds the greybox level in code)
-scripts/player.gd       moveset, swapping, blob shadow (all tuning values are exported)
-scripts/camera_rail.gd  fixed-track camera
-scripts/crate.gd        crate types
-scripts/enemy.gd        patrolling enemy
-scripts/pickup.gd       shards, relic, goal
-scripts/input_setup.gd  controller and keyboard bindings
-scripts/main.gd         game state, HUD, test level
-shaders/                toon, two-sided toon and outline shaders
-scripts/toon_materials.gd  applies the toon look to imported models
-assets/characters/      generated character models (.glb)
-tools/blender/          Blender scripts: asset generators, VRM customiser, animation
-tools/assets/           asset pipeline: run_pipeline.py, validate_asset.py, requests.json
-scripts/city_dressing.gd   places generated city pieces, neon lights and rain
-export_presets.cfg      Mac / Windows / Linux export settings
-.github/workflows/ci.yml   runs tests and builds all three platforms on GitHub
-tests/                  headless checks and render scripts
+```sh
+godot --headless --editor --import
+godot --path .
 ```
 
-## Tests
+On macOS, replace `godot` with `/Applications/Godot.app/Contents/MacOS/Godot`.
+Connect a controller before launching. Controls and design are in [DESIGN.md](docs/DESIGN.md).
+This ZIP is source, not a newly exported/notarized Mac application.
 
-```bash
-godot --headless -s res://tests/jump_metrics.gd   # jump heights and distances
-godot --headless -s res://tests/interactions.gd   # crate and enemy rules
+## Verification
+
+```sh
+python3 -m unittest discover -s tests/python -v
+godot --headless -s tests/interactions.gd
+godot --headless -s tests/jump_metrics.gd
 ```
 
-## Rebuild the assets
+Tests now enforce jump thresholds as well as printing measurements. The technical
+asset check is headless and does not use screenshots or OCR. Visual quality and
+Mac/controller performance require separate evaluation. See [verification](docs/VERIFICATION.md).
 
-```bash
-pip install bpy   # Blender as a Python module (needs Python 3.13)
-python tools/assets/run_pipeline.py tools/assets/requests.json assets/generated   # generate + validate + engine check
+## Rebuild/validate asset candidates
+
+```sh
+BLENDER="/Applications/Blender.app/Contents/MacOS/Blender" \
+GODOT="/Applications/Godot.app/Contents/MacOS/Godot" \
+python3 tools/assets/run_pipeline.py tools/assets/requests.json reports/assets
 ```
 
-## Build the game
+This uses Blender's own Python. Candidate files and logs are isolated under a new
+run directory; shipped assets are not overwritten. Cached same-asset fallbacks are
+explicitly labelled. A technical pass is not a claim of final art quality.
 
-```bash
-godot --headless --export-release "macOS" export/macos/NeonHeroines.zip
-```
+The experimental MFLUX/Hunyuan/SF3D research and scripts are in
+[tools/local_ai](tools/local_ai/README.md). They have not been benchmarked on the Mac.
+Use the project's [local workflow](docs/LOCAL_WORKFLOW.md) before those generic examples.
+
+## Continue in another LLM
+
+Open this folder in a local coding agent and say:
+
+> Read CLAUDE.md, docs/HANDOFF.md, docs/VERIFICATION.md and docs/NEXT_QUESTIONS.md.
+> This is an existing game. Preserve its design and assets. The review is complete;
+> ask for the unresolved expansion decisions before starting a new milestone.
+
+`docs/history/` contains the superseded handoff/pipeline files. The bundled
+`neon-heroines.gitbundle` is **the original history**, not a commit of these revisions.
+The revision ZIP's working files are authoritative. No repository was created or pushed.
+
+The default batch currently returns exit 1 because the supplied heroine fails the stricter near-zero-area check. This is recorded in docs/VERIFICATION.md; its unchanged game placeholder remains playable.

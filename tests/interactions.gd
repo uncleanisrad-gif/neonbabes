@@ -114,5 +114,18 @@ func _run() -> void:
 	await _frames(5)
 	_check("walking into an enemy costs a life", player.dead)
 
+	player._air_jumps_used = 1
+	player._air_spin_used = true
+	player._dash_used = true
+	player._power_slam = true
+	player._crouching = true
+	player._jump_held_rising = true
+	player._coyote = 0.1
+	player.respawn(ARENA + Vector3(0, 5, 0))
+	_check("airborne respawn clears spent abilities and stale movement state",
+		player._air_jumps_used == 0 and not player._air_spin_used and not player._dash_used
+		and not player._power_slam and not player._crouching and not player._jump_held_rising
+		and player._coyote == 0.0 and not player._was_on_floor)
+
 	print("%d failure(s)" % failures)
 	quit(1 if failures else 0)

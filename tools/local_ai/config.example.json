@@ -1,0 +1,12 @@
+{
+  "blender": "/Applications/Blender.app/Contents/MacOS/Blender",
+  "godot": "/Applications/Godot.app/Contents/MacOS/Godot",
+  "require_godot": true,
+  "image_executable": ".venvs/images/bin/mflux-generate-z-image-turbo",
+  "image_model": "filipstrand/Z-Image-Turbo-mflux-4bit",
+  "hunyuan_dir": "external/hunyuan3d-mlx",
+  "hunyuan_python": "external/hunyuan3d-mlx/.venv/bin/python",
+  "sf3d_dir": "external/stable-fast-3d",
+  "sf3d_python": "external/stable-fast-3d/.venv/bin/python",
+  "sf3d_model": "stabilityai/stable-fast-3d"
+}

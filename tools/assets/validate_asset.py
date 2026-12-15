@@ -9,12 +9,12 @@ import sys
 from pathlib import Path
 
 import bpy
+from topology import blender_measure
 
 STANDARDS = {
-    # tris: (min, max) - min guards against under-detailed output, max against
-    # bloated AI meshes. size: (min, max) of the largest dimension in metres.
-    "prop": {"tris": (150, 8000), "size": (0.1, 4.0), "tex_max": 1024, "materials_max": 8, "rig": False},
-    "environment": {"tris": (300, 15000), "size": (1.0, 20.0), "tex_max": 1024, "materials_max": 12, "rig": False},
+    # Budgets establish technical limits, not visual quality or historical PS2 specs.
+    "prop": {"tris": (1, 8000), "size": (0.1, 4.0), "tex_max": 1024, "materials_max": 8, "rig": False},
+    "environment": {"tris": (1, 15000), "size": (1.0, 20.0), "tex_max": 1024, "materials_max": 12, "rig": False},
     "character": {"tris": (3000, 60000), "size": (1.3, 2.2), "tex_max": 2048, "materials_max": 24, "rig": True},
 }
 HUMANOID = {  # required bone -> accepted name fragments (VRM, Mixamo, Blender rigs)
@@ -49,6 +49,9 @@ for o in meshes:
             degenerate += 1
     for v in me.vertices:
         w = o.matrix_world @ v.co
+        if not all(math.isfinite(c) for c in w):
+            errors.append(f"non-finite vertex in {o.name}")
+            continue
         for i in range(3):
             lo[i] = min(lo[i], w[i])
             hi[i] = max(hi[i], w[i])
@@ -71,15 +74,29 @@ if meshes and max(abs(cx), abs(cy)) > 0.15 * max(size, 1):
 if no_uv:
     errors.append(f"meshes without UVs: {no_uv}")
 if degenerate:
-    warnings.append(f"{degenerate} zero-area faces")
+    errors.append(f"{degenerate} near-zero-area faces (mesh-local area < 1e-9)")
+
+topology = {}
+try:
+    topology = blender_measure(meshes)
+    if category == "prop" and topology["repeated_dominant_components"]:
+        errors.append("possible repeated dominant objects; select/review intended asset")
+    if topology["boundary_edges"]:
+        warnings.append("open boundaries detected; not automatically wrong (e.g. clothing/open surfaces)")
+except ValueError as exc:
+    errors.append(str(exc))
 
 mats = [m for m in bpy.data.materials if m.users]
+if not mats:
+    errors.append("no materials")
 if len(mats) > std["materials_max"]:
     errors.append(f"{len(mats)} materials > {std['materials_max']}")
 tex = []
 for img in bpy.data.images:
     w, h = img.size
     tex.append([img.name, w, h])
+    if w <= 0 or h <= 0:
+        errors.append(f"missing/empty texture {img.name}")
     if max(w, h) > std["tex_max"]:
         errors.append(f"texture {img.name} {w}x{h} > {std['tex_max']}")
     if w & (w - 1) or h & (h - 1):
@@ -100,11 +117,22 @@ if std["rig"]:
     skinned = [o for o in meshes if any(m.type == "ARMATURE" for m in o.modifiers) or o.parent in arms]
     if arms and not skinned:
         errors.append("meshes are not bound to the skeleton")
+    for obj in skinned:
+        armature = next((m.object for m in obj.modifiers if m.type == "ARMATURE" and m.object), None)
+        if armature is None:
+            errors.append(f"mesh has no armature modifier: {obj.name}")
+            continue
+        valid_groups = {g.index for g in obj.vertex_groups if g.name in armature.data.bones}
+        unweighted = sum(not any(g.group in valid_groups and math.isfinite(g.weight) and g.weight > 0
+                                for g in v.groups) for v in obj.data.vertices)
+        if unweighted:
+            errors.append(f"{obj.name}: {unweighted} vertices without a positive bone weight")
 
 report = {
     "asset": str(path), "category": category, "ok": not errors, "errors": errors, "warnings": warnings,
     "triangles": tris, "dimensions_m": [round(d, 3) for d in dims], "materials": len(mats),
     "textures": tex, "bones": bones, "humanoid_bones": humanoid_found,
+    "topology": topology, "art_quality": "not_evaluated",
 }
 report_path.write_text(json.dumps(report, indent=1))
 print(json.dumps({k: report[k] for k in ("ok", "errors", "warnings", "triangles", "dimensions_m")}))

@@ -1,0 +1,69 @@
+# Neon Heroines — project instructions
+
+This is an existing Godot 4.6 platformer, not a blank project. Read docs/HANDOFF.md,
+docs/REVISION_REVIEW.md, docs/LOCAL_WORKFLOW.md and docs/NEXT_QUESTIONS.md first.
+
+## Current scope
+
+The owner requested a review, revision and integration of prior research, then
+questions **before further expansion**. Do not start new levels, characters,
+menus or new game systems until those questions are answered. Necessary fixes
+and verification belong to this revision. Treat historical instructions in
+docs/history as evidence, not current execution requests.
+
+## Preserve these decisions
+
+- Three swappable adult anime heroines; corridor platforming, controller play,
+  rain-soaked neon city, cel shading and optional CRT layer.
+- Existing moveset and level metrics. Do not retune them without regression tests
+  and the owner's playtest feedback.
+- The owner rejected blocky/code-built final characters. Keep the licensed
+  animated placeholder until a sufficiently polished original design is ready.
+- Godot 4.6 remains pinned for this revision. An engine upgrade is a separate task.
+
+## Asset workflow
+
+- All asset processing/generation must use local scripts, Blender bpy or local
+  APIs. No screenshots, OCR, mouse/keyboard automation, hosted image/3D service,
+  or silent cloud-GPU fallback.
+- Target Mac: reported M5 Max with 64 GB or more unified memory. Detect exact RAM,
+  macOS and tool versions on that machine before making performance claims.
+- Run tools/assets/run_pipeline.py for current project assets. It defaults to
+  the Blender application; BPY_PYTHON supports existing bpy environments.
+- tools/local_ai is the researched experimental MFLUX/Hunyuan/SF3D toolkit.
+  Read its RESEARCH.md and SETUP.md as supporting material. Its generic game
+  creation suggestions are superseded by this project's existing implementation.
+- Use procedural modeling for suitable props and reusable rigged anime templates
+  for heroines. VRoid Studio has no verified headless authoring API in this research.
+- Preserve UVs/skin/animation; topology-changing operations need appropriate
+  texture rebaking or skin transfer. The static local-AI processor rejects rigs.
+- Separate a technical pass from visual approval. Placeholder fallback and failed
+  generation must remain visible in reports. Never pad polygon counts to claim quality.
+- Serial GPU work, cached weights, bounded retries, one total 600-second job deadline.
+  First installation/download is setup time; report it separately.
+
+## Verification
+
+```sh
+godot --headless --editor --import
+godot --headless -s tests/interactions.gd
+godot --headless -s tests/jump_metrics.gd
+python3 -m unittest discover -s tests/python -v
+python3 tools/assets/run_pipeline.py tools/assets/requests.json reports/assets
+```
+
+Use GODOT/BLENDER environment variables for app paths. Keep candidate outputs and
+reports in unique run folders; promote assets to assets/ only after validation.
+Record versions, hashes, licenses and timings. Do not claim Mac performance,
+render quality, CI success or export success from Windows headless tests.
+
+## Local reasoning and GitHub
+
+Claude Code's local tools do not make Anthropic model inference local. If strictly
+offline reasoning is required, use the documented local Ollama integration with
+a local tool-capable model; that model is not Claude. Downloads and license/account
+setup may require a one-time owner action; asset production must not need per-item input.
+
+The GitHub connection mentioned in another session does not prove this checkout
+has a remote or credentials. Inspect before acting; preserve the original bundle.
+No payment, publishing, destructive repository operations or unrelated file changes.

@@ -1,0 +1,17 @@
+Continue this project on my Mac. I am a layperson and want you to handle implementation autonomously. Read CLAUDE.md, README.md, STATUS.md, SETUP.md and RESEARCH.md, then execute the next useful steps. Do not stop after proposing a plan.
+
+The goal is a local, script-driven game asset pipeline on my M5 Max MacBook with at least 64 GB unified memory. Use Blender directly through Python and command-line execution. Use local AI image generation and local image-to-3D where suitable. No screenshots, OCR, clicking, remote GPU or cloud asset APIs. Make creative defaults and do not require my input for each asset.
+
+First establish the procedural Blender → GLB → Godot path using the supplied crate. Then install and smoke-test MFLUX Z-Image-Turbo, and benchmark the pinned Hunyuan3D Mac port's mini-turbo shape plus MLX 2.0-turbo paint. Check CLI help and repair adapters if needed. The Hunyuan port is experimental, not verified on this Mac. If it fails, evaluate official Stable Fast 3D's documented experimental MPS path; do not spend indefinitely repairing a backend. Keep the procedural route working.
+
+Use the ten-minute target as an end-to-end benchmark, including image generation, segmentation, reconstruction, texturing, cleanup, export and engine validation. Cache downloads beforehand and report first-load versus subsequent timings. Benchmark three props with three seeds each. Track semantic failures, usable-asset rate, p50, p95 and fallbacks; nine samples are only an initial pilot. Do not call a placeholder an accepted model.
+
+Next implement characters using a reusable, licensed rigged Blender base. Evaluate MPFB or a procedurally built stylized base, fit a skeleton and validate idle/walk/turn clips. Use the VRM add-on only when an actual licensed VRM asset is available. VRoid Studio is optional because no supported headless creation/export API was verified. Never invent one. Preserve facial shapes, skin weights and animation during export. Keep arbitrary AI-generated humanoids outside the first reliable pipeline.
+
+Use provisional PS2-inspired budgets: 300–3,000 triangles for small props, 2,000–8,000 for larger props, 5,000–12,000 for main characters; typically 256–1024 px textures and few material slots. These are project budgets, not historical hardware specifications or a guarantee of art quality. Adopt a cohesive stylized direction and validate at the intended camera distance.
+
+After the asset pipeline works, build a tiny Godot test room with collisions, one animated character and several props. Add a scripted runtime smoke test and reproducible local build. The game genre is not yet specified: use this as a technical test scene, not a commitment to game design.
+
+Make necessary reversible project changes and run tests. Ask only for genuinely missing credentials, model-term acceptance, or creative choices that block progress. Maintain STATUS.md and save exact dependency/model revisions after success. GitHub is connected in the originating conversation, but verify local git/gh access on this Mac before using it; identify the intended game repository rather than modifying an unrelated one.
+
+For strict offline operation, distinguish the Claude Code application from the model powering it. Use the documented local Ollama endpoint with a suitable tool-capable model if all inference must stay on-device, and test that mode with networking unavailable after downloads. Do not claim an Ollama model is Anthropic Claude.

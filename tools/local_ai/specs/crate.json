@@ -1,0 +1,11 @@
+{
+  "id": "wooden_crate",
+  "route": "procedural",
+  "primitive": "crate",
+  "seed": 42,
+  "size_m": 1.0,
+  "triangle_budget": 3000,
+  "texture_limit": 512,
+  "max_seconds": 600,
+  "fallback": "crate"
+}

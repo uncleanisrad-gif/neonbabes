@@ -1,18 +1,17 @@
-# Playing on your Mac
+# Playing the revised source on your Mac
 
-1. Download `NeonHeroines.zip` and double-click it. You get **Neon Heroines.app**.
-2. Drag it into your **Applications** folder.
-3. Connect your controller (Bluetooth or USB) *before* starting the game.
-4. Double-click the app. The first time, macOS blocks it because it isn't from a registered developer
-   (that costs $99/year; not needed for a hobby project):
-   - Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to "Neon Heroines".
-   - Confirm with your password. After that it opens normally.
+This handoff contains source, not a new Mac application export. Install the standard
+Godot 4.6 macOS build from https://godotengine.org/download/archive/4.6-stable/.
+Extract the project, connect your controller, and run these commands from its root:
 
-   If that button doesn't appear, open **Terminal** and paste this, then double-click the app again:
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --import
+/Applications/Godot.app/Contents/MacOS/Godot --path .
+```
 
-   ```bash
-   xattr -dr com.apple.quarantine "/Applications/Neon Heroines.app"
-   ```
+The supplied export presets are retained for later use. A new export, signing,
+notarization and controller/Mac performance test have not been performed in this
+revision. See VERIFICATION.md. Do not assume earlier claimed exports are in this ZIP.
 
 ## Controls
 

@@ -1,0 +1,7 @@
+{
+  "researched_on": "2026-12-15",
+  "status": "Research snapshots, not a tested dependency lock. Resolve and lock transitive dependencies and weight revisions on the target Mac.",
+  "mflux": {"url": "https://github.com/mflux-community/mflux.git", "commit": "20e81079f9379eaced6d0d8b70b1be45078a0659"},
+  "hunyuan": {"url": "https://github.com/shivampkumar/hunyuan3d-mlx.git", "commit": "27b277eced5770a0c859206728fbbbe9f6f330cb"},
+  "sf3d": {"url": "https://github.com/Stability-AI/stable-fast-3d.git", "commit": "ff21fc491b4dc5314bf6734c7c0dabd86b5f5bb2"}
+}

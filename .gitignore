@@ -3,3 +3,12 @@ export/
 *.tmp
 assets/tests/
 assets/generated/
+__pycache__/
+*.pyc
+.venvs/
+external/
+.env
+.env.*
+.DS_Store
+reports/*
+!reports/.gdignore

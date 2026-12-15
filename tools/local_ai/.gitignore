@@ -1,0 +1,12 @@
+.venvs/
+external/
+models/
+runs/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+config.local.json
+.claude/settings.local.json
+godot/.godot/

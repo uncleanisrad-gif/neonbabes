@@ -1,0 +1,7 @@
+config_version=5
+
+[application]
+config/name="Local Asset Technical Validation"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

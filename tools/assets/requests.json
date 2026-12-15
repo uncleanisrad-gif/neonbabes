@@ -1,8 +1,6 @@
 [
- {"name": "vending_machine", "category": "prop", "source": "procedural:vending_machine", "fallback": "polyhaven:metal_trash_can"},
- {"name": "facade_module", "category": "environment", "source": "procedural:facade_module", "fallback": "polyhaven:concrete_road_barrier"},
- {"name": "fire_hydrant", "category": "prop", "source": "polyhaven:fire_hydrant"},
- {"name": "road_barrier", "category": "environment", "source": "polyhaven:concrete_road_barrier"},
- {"name": "heroine_base", "category": "character", "source": "vrm:vrm_pipeline_test@/home/user/vrm-c/vrm-specification/samples/Seed-san/vrm/Seed-san.vrm"},
- {"name": "mei_scripted", "category": "character", "source": "procedural:../build_mei"}
+  {"name":"vending_machine","category":"prop","source":"procedural:vending_machine","fallback":"local:assets/props/vending_machine.glb","max_seconds":600},
+  {"name":"facade_module","category":"environment","source":"procedural:facade_module","fallback":"local:assets/environment/facade_module.glb","max_seconds":600},
+  {"name":"road_barrier","category":"environment","source":"local:assets/environment/road_barrier.glb","max_seconds":600},
+  {"name":"heroine_base","category":"character","source":"local:assets/characters/heroine_base.glb","max_seconds":600}
 ]

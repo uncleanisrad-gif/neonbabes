@@ -3,6 +3,9 @@
 name: ci
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 env:
   GODOT_VERSION: 4.6-stable
   GODOT_URL: https://github.com/godotengine/godot/releases/download/4.6-stable
@@ -10,14 +13,18 @@ env:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Godot and export templates
         run: |
-          curl -sL -o godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fSL --retry 3 -o godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           unzip -q godot.zip && mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
-          curl -sL -o tpl.tpz "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -fSL --retry 3 -o tpl.tpz "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
           T=~/.local/share/godot/export_templates/4.6.stable
           mkdir -p "$T"
           unzip -qoj tpl.tpz templates/macos.zip templates/linux_release.x86_64 \
@@ -26,11 +33,14 @@ jobs:
           rm tpl.tpz
 
       - name: Import assets
-        run: ./godot --headless --import || true
+        run: ./godot --headless --editor --import
+
+      - name: Pipeline unit tests
+        run: python3 -m unittest discover -s tests/python -v
 
       - name: Gameplay tests
         run: |
-          ./godot --headless -s tests/interactions.gd | tee interactions.txt
+          timeout 180 ./godot --headless -s tests/interactions.gd | tee interactions.txt
           grep -q "^0 failure(s)" interactions.txt
           timeout 900 ./godot --headless -s tests/jump_metrics.gd
 

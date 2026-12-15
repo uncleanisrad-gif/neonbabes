@@ -4,7 +4,7 @@ A hobby 3D platformer in the style of the late-90s PlayStation corridor platform
 tight controls, a fixed-track camera and crate-breaking levels, with modern cel-shaded
 graphics and three swappable heroines. Played on a controller. PC only. Made in Godot 4.6.
 
-Everything here is original. The classics inspire the *genre* and *feel*; we don't
+The intended character/world designs are original; the current placeholder body and road barrier are third-party assets credited in CREDITS.md. The classics inspire the *genre* and *feel*; we don't
 copy their characters, crate designs, hub, sounds or level layouts.
 
 ## Pillars
@@ -76,21 +76,21 @@ and side-on 2.5D sections, made by switching the camera offset per section.
 
 ## Art pipeline
 
-Full details and measured benchmark: [ASSET_PIPELINE.md](ASSET_PIPELINE.md).
+Current pipeline, limitations and verification: [ASSET_PIPELINE.md](ASSET_PIPELINE.md).
 
 - **Characters:** a licensed VRM anime base model (placeholder: Seed-san, see CREDITS.md), customised by script
   (gear, hair colour), animated by script (`tools/blender/animate_humanoid.py`). The fully code-built style was rejected.
-  The three real heroines need their own base models: VRoid Studio driven on your Mac, or bought/free VRoid Hub models.
+  The three final heroines need original designs built from suitably licensed rigged templates and customized by Blender scripts. No supported headless VRoid Studio authoring/export API has been verified; do not assume it can be scripted.
 - **Shading:** custom toon shader with ramp, rim light and outlines (`shaders/`), plus a screen filter with grain,
   vignette and colour fringing, and an optional CRT mode.
 - **Environments and props:** Blender scripts (`tools/blender/generators/`) for city pieces; CC0 Poly Haven models for
-  organic props. Every asset goes through `tools/assets/run_pipeline.py`: generate, validate, retry, fallback, engine check.
+  organic props, cached separately before timed offline jobs. New neural assets remain experimental. Every candidate goes through `tools/assets/run_pipeline.py`: generate, validate, retry, fallback, engine check.
 
 ## Roadmap
 
 1. ✅ Rough prototype: moveset, swapping, rail camera, crates, enemies, checkpoints, HUD, pause, rumble, tests.
-2. ✅ Toon shader, outlines, screen filter. ✅ Asset pipeline benchmark.
-3. ✅ Prototype 0.1: animated placeholder heroine, rainy neon street, Mac/Windows/Linux exports.
+2. Toon shader, outlines and screen filter exist. Historical asset benchmark results are archived; see VERIFICATION.md for this revision’s measured results.
+3. Prototype source includes an animated placeholder heroine and rainy neon street. Earlier exports were reported by the previous LLM; this archive does not contain those application builds.
 4. Playtest on a real controller and tune the feel. ← **you are here**
 5. The three real heroine models, then a finished vertical-slice level: art, sound, music, menus.
 6. More levels, a hub or level select, bosses, saving.
@@ -145,4 +145,4 @@ These blend the *traits* of the references into new characters. None of them is 
 - A cropped off-shoulder top, denim hot pants, and a cuff and chain on her belt.
 - Jet heels that fire for the dash. Palette: hot pink, denim blue, white.
 
-**Unlockable outfits:** pilot bodysuits (navy with orange trim) and a swimwear set, unlocked by collecting relics.
+**Proposed expansion, awaiting owner confirmation — unlockable outfits:** pilot bodysuits (navy with orange trim) and a swimwear set, unlocked by collecting relics.

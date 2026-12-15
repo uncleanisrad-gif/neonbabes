@@ -1,0 +1,88 @@
+{
+ "name": "zimage_lora",
+ "prompt": "Full-body anime game character concept of one adult woman in her early thirties, front view, A-pose with arms held away from her body, both feet visible, plain light grey background, no text. Long dark hair with a fringe over one eye, red eyes, red lips, confident expression. Black satin corset top with gold trim, high-waisted black leather skirt with a thigh-high slit, black thigh-high stockings, black heeled boots, a large black and gold mechanical gauntlet on her right forearm. Cel-shaded, clean lineart.",
+ "negative_prompt": "generic look, plastic doll skin, childlike face, low detail, blurry, deformed hands, extra fingers, extra limbs, text, watermark, logo",
+ "seed": 101,
+ "variants": [
+  {
+   "id": "T0_turbo_short",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8
+  },
+  {
+   "id": "T1_turbo_lora05",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "loras": [
+    [
+     "models/loras/zimage/sk_anime_style_v1.0.safetensors",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "T2_turbo_lora08",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "loras": [
+    [
+     "models/loras/zimage/sk_anime_style_v1.0.safetensors",
+     0.8
+    ]
+   ]
+  },
+  {
+   "id": "T3_turbo_lora10",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "loras": [
+    [
+     "models/loras/zimage/sk_anime_style_v1.0.safetensors",
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "T4_turbo_short_seed2",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "seed": 202
+  },
+  {
+   "id": "T5_turbo_lora08_seed2",
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "seed": 202,
+   "loras": [
+    [
+     "models/loras/zimage/sk_anime_style_v1.0.safetensors",
+     0.8
+    ]
+   ]
+  }
+ ]
+}

@@ -37,7 +37,7 @@ def main():
         exe, model, base = ENGINES[v["engine"]]
         png = out / f"{v['id']}.png"
         argv = [str(AI / exe), "--model", str(AI / model), "--base-model", base,
-                "--prompt", v.get("prompt", spec["prompt"]), "--seed", str(spec["seed"]),
+                "--prompt", v.get("prompt", spec["prompt"]), "--seed", str(v.get("seed", spec["seed"])),
                 "--width", str(v["width"]), "--height", str(v["height"]), "--steps", str(v["steps"]),
                 "--output", str(png)]
         if v.get("quantize") not in (None, "none"):

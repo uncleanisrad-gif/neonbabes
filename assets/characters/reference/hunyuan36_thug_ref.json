@@ -1,0 +1,4 @@
+{"source": "Hunyuan 3D Studio (3d.hunyuan.tencent.com), 3D生成 V3.6, image-to-3D single view, 2M faces, texture on",
+ "input_image": "reports/assets/suite_night1_round1_8104f2c6/mob_street_thug/concept.png (Z-Image-Turbo, seed 201)",
+ "generated_by": "Claude via owner's Chrome session (free tier)", "date": "2026-12-16", "original_file": "20261216010758_bc43d973.glb",
+ "sha256": "1904f90acf06e1dce4e23471793c3c72679f8a22aafbf4076a7a407446eb2545", "status": "reference/benchmark only, not pipeline output"}

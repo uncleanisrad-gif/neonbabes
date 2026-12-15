@@ -1,0 +1,5 @@
+{"source": "Hunyuan 3D Studio (3d.hunyuan.tencent.com), 3D生成 V3.6, image-to-3D single view, 2M faces, texture on",
+ "input_image": "reports/characters/concepts_heroines_round4_turbo_414393d1/10_ronin.png",
+ "generated_by": "Claude via owner's Chrome session (free tier)", "date": "2026-12-16", "original_file": "20261216005533_0da26ad7.glb",
+ "sha256": "e7d020cdc06971bd31e5f3df9edf4973b062daebdc9b4ee7de175f3b4a2a42df", "online_seconds": 240,
+ "status": "reference/benchmark only, not pipeline output"}

@@ -23,6 +23,11 @@ docs/history as evidence, not current execution requests.
 
 ## Asset workflow
 
+- **Owner decision (2026-12-16, supersedes the hosted/GUI ban below where they conflict): free online
+  services are allowed**, including research and driving the owner's browser/computer (e.g. Hunyuan 3D
+  Studio's free daily generations). Paid services, payments, logins/passwords and CAPTCHAs stay with the
+  owner. Record which assets came from an online service, with its version and date; scripts stay the
+  default for repeatable work.
 - **Owner decision (2026-12-15): everything runs through fast scripts.** All asset
   processing/generation must use local scripts, Blender bpy or local APIs. No
   screenshots, OCR, mouse/keyboard automation or GUI driving (so no operating VRoid

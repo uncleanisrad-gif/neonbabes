@@ -1,6 +1,8 @@
 """Add basic procedural animations (idle, run, jump, fall, spin) to any humanoid
 GLB, matching bones by name (VRoid J_Bip_*, Rigify-style, Mixamo).
-python animate_humanoid.py <in.glb> <out.glb>
+python animate_humanoid.py <in.glb> <out.glb> [arm_down_deg=52]
+arm_down_deg: how far the arms hang below horizontal in the base pose (90 = straight down). Lower values
+keep the hands clear of wide hips/skirts; tools/blender/motion_check.py measures arm-body penetration.
 
 Rotations are authored around world axes (character faces -Y, Z up) and
 converted to each bone's rest space, so they work whatever the bone roll is.
@@ -15,6 +17,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 src, out = Path(args[0]), Path(args[1])
+ARM_DOWN_DEG = float(args[2]) if len(args) > 2 else 52.0  # 72 clipped 32% of arm verts into the body (walk), 52 ~ shoulder floor
 FPS = 30
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -99,7 +102,7 @@ def _droop(pb):
     return math.degrees(math.atan2(-d.z, abs(d.x))) if abs(d.x) > 1e-6 else 90.0
 
 
-ARMS_DOWN = {"L": rot(Y, 72 - _droop(B["upperarmL"])), "R": rot(Y, -(72 - _droop(B["upperarmR"])))}
+ARMS_DOWN = {"L": rot(Y, ARM_DOWN_DEG - _droop(B["upperarmL"])), "R": rot(Y, -(ARM_DOWN_DEG - _droop(B["upperarmR"])))}
 print("rest arm droop (deg):", round(_droop(B["upperarmL"]), 1), round(_droop(B["upperarmR"]), 1))
 
 

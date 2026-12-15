@@ -151,7 +151,10 @@ for side, sign in (("L", 1), ("R", -1)):
     tip = max(pts, key=lambda p: abs(p.x))           # hand tip: furthest out
     top = max(pts, key=lambda p: p.z - abs(p.x) * 0.2)
     torso_edge = min(abs(p.x) for p in pts)
-    shoulder = Vector((sign * max(torso_edge, 0.12 * H / 1.65) * 0.85, 0, top.z - 0.02 * H))
+    # Sleeves / off-shoulder clothing merge the upper arm with the torso, so the arm cluster can start well
+    # below the real shoulder: never put the shoulder lower than anime-adult proportions (~0.80 H).
+    shoulder = Vector((sign * max(torso_edge, 0.12 * H / 1.65) * 0.85, 0, max(top.z - 0.02 * H, 0.80 * H)))
+    report.setdefault("shoulder_from_proportion", {})[side] = top.z - 0.02 * H < 0.80 * H
     d = tip - shoulder
     landmarks[side] = {"shoulder": shoulder, "elbow": shoulder + d * 0.45, "wrist": shoulder + d * 0.82, "tip": tip}
     if d.length < 0.25 * H:

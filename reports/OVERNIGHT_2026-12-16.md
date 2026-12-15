@@ -82,3 +82,10 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   (reports/assets/hunyuan_motorbike/b8.png). Minor blue fringes at bake seams. Rule: collapse for simple/organic,
   planar+collapse for boxy hard-surface, retopo+bake for intricate hard-surface.
 - 03:20 First in-game frame with generated heroine + car + motorbike together (look_test --prop=..., reports/look_test/props_street.png). Godot tests pass.
+- 03:12 HOURLY. Thug tournament: auto 29.0 wins; SkinTokens this run 167.8 (arm 30%, torn 6.9%) vs 3%/0.35% in the
+  earlier manual run: SkinTokens SAMPLES (temperature 1.5, top-k 10), so its quality varies a lot run to run.
+  Next: the tournament should try SkinTokens 3x and keep the best. Ronin tournament, LoRA A/B (Turbo + anime LoRA
+  0.5/0.8/1.0, 2 seeds) and local round-2 props (barrier, crate, lamp, vending, bridge) running.
+  Blocked on owner: trellis-mac setup script (local TRELLIS.2, unlimited image-to-3D) needs permission.
+  Strict scores (owner-approved only; my unreviewed judgement capped at +10): concept 40, turnaround 0, shape 32,
+  proportions 20, texture 22, rig 18, motion 18, in-game 22.

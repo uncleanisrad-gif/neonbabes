@@ -43,7 +43,7 @@
   {
    "id": "crate_cargo",
    "category": "prop",
-   "prompt": "Reinforced cargo crate, metal corners, warning stripes, stencil markings, slightly worn.",
+   "prompt": "A closed reinforced cargo crate with a solid lid, steel corner brackets, yellow-black hazard stripes, stencilled markings.",
    "longest": 1.0,
    "seed": 204
   },

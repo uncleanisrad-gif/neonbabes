@@ -59,10 +59,26 @@ tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
 report["input_triangles"] = tris
 if tris > tri_budget:
     # Image-to-3D meshes are dense; collapse decimation keeps UVs (no texture rebake needed).
-    dec = body.modifiers.new("decimate", "DECIMATE")
-    dec.ratio = tri_budget / tris
-    bpy.ops.object.modifier_apply(modifier="decimate")
-    report["decimated_to"] = sum(len(p.vertices) - 2 for p in body.data.polygons)
+    # Weld the vertex splits along UV seams first, or collapse stalls well over budget (prep_static, 2026-12-16).
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(body.data)
+    bm.free()
+    for _ in range(4):
+        n = len(body.data.polygons)
+        if n <= tri_budget:
+            break
+        dec = body.modifiers.new("decimate", "DECIMATE")
+        dec.ratio = tri_budget * 0.98 / n
+        bpy.ops.object.modifier_apply(modifier="decimate")
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.to_mesh(body.data)
+        bm.free()
+    report["decimated_to"] = len(body.data.polygons)
 
 # Clean degenerate (near-zero-area) faces. Safe here: the mesh is still static, with no
 # skin weights or shape keys that could be damaged.

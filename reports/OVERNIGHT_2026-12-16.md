@@ -113,3 +113,13 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   turret still generating. 19 local assets tested tonight across props/mobs/vehicles/environment.
   Strict scores (cap +10 over owner-seen): concept 40, turnaround 0, shape 35, proportions 20, texture 26,
   rig 18, motion 18, in-game 25.
+- 06:45 HOURLY. Round 4 done: turret valid; punk biker = first enemy taken fully locally from a text prompt to an
+  animated, rigged, cel-shaded character (~9 min: concept 17 s, shape 240 s, texture 4 s, rig tournament 264 s).
+  Walk renders clean (reports/characters/tournament_biker_nofit/walk.png). Found: silhouette fit breaks local
+  characters (speckled texture, fragmented mesh, rig proxy 276 verts, body moved as one piece) -> now off by
+  default. Rig tournament now disqualifies candidates with no arm-weighted vertices (a hybrid scored a false 0).
+  Motion metric reads high on flat-textured meshes (torn 3.8% though renders look clean): metric needs checking
+  on this mesh type. Round 5 running (tall frames for building/booth/cone/tank, ticket gate, cyber ninja,
+  hover bike). GPU idled ~50 min between rounds 4 and 5.
+  Strict scores (cap +10 over owner-seen): concept 40, turnaround 0, shape 35, proportions 22, texture 26,
+  rig 20, motion 20, in-game 25.

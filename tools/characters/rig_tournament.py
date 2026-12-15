@@ -59,7 +59,13 @@ def main():
         c = {"ok": ok}
         if ok:
             m = json.loads((out / f"{name}_motion.json").read_text())
-            c["score"], c["arm_pct"], c["torn_pct"] = score(m)
+            c["arm_vertices"] = m.get("arm_vertices", 0)
+            if c["arm_vertices"] < 200:
+                # No vertex follows the arm bones (weights collapsed onto the body): the clip test then
+                # measures nothing and scores a false 0. Disqualify (punk biker hybrid, 2026-12-16).
+                c["ok"], c["error"] = False, f"only {c['arm_vertices']} arm-weighted vertices"
+            else:
+                c["score"], c["arm_pct"], c["torn_pct"] = score(m)
         c["seconds"] = round(time.time() - t, 1)
         res["candidates"][name] = {**res["candidates"].get(name, {}), **c}
         print(name, res["candidates"][name], flush=True)

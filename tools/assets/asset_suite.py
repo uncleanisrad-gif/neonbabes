@@ -126,7 +126,9 @@ def main():
             continue
         shape = d / "shape.glb"
         # 4. proportions (characters)
-        if a.get("fit", a["category"] == "character"):
+        # Silhouette fit is OFF by default (2026-12-16): its output breaks flat_texture (black speckle) and
+        # fragments the mesh so rigging fails (punk biker: proxy kept 276 vertices). Opt in with "fit": true.
+        if a.get("fit", False):
             _, r["seconds"]["fit"] = blender(ROOT / "tools/characters/fit_silhouette.py", shape, rgba,
                                              d / "fitted.glb", d / "fit.json", log=d / "fit.log")
             if (d / "fitted.glb").exists():

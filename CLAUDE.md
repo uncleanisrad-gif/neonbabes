@@ -23,9 +23,10 @@ docs/history as evidence, not current execution requests.
 
 ## Asset workflow
 
-- All asset processing/generation must use local scripts, Blender bpy or local
-  APIs. No screenshots, OCR, mouse/keyboard automation, hosted image/3D service,
-  or silent cloud-GPU fallback.
+- **Owner decision (2026-12-15): everything runs through fast scripts.** All asset
+  processing/generation must use local scripts, Blender bpy or local APIs. No
+  screenshots, OCR, mouse/keyboard automation or GUI driving (so no operating VRoid
+  Studio on screen), no hosted image/3D service, no silent cloud-GPU fallback.
 - Target Mac: reported M5 Max with 64 GB or more unified memory. Detect exact RAM,
   macOS and tool versions on that machine before making performance claims.
 - Run tools/assets/run_pipeline.py for current project assets. It defaults to

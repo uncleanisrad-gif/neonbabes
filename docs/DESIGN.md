@@ -80,7 +80,7 @@ Current pipeline, limitations and verification: [ASSET_PIPELINE.md](ASSET_PIPELI
 
 - **Characters:** a licensed VRM anime base model (placeholder: Seed-san, see CREDITS.md), customised by script
   (gear, hair colour), animated by script (`tools/blender/animate_humanoid.py`). The fully code-built style was rejected.
-  The three final heroines need original designs built from suitably licensed rigged templates and customized by Blender scripts. No supported headless VRoid Studio authoring/export API has been verified; do not assume it can be scripted.
+  The three final heroines need original designs built from suitably licensed rigged templates and customized by Blender scripts. Owner decision: scripts only, no on-screen app control, so VRoid Studio is out. Route: licensed rigged anime base models (e.g. VRoid Hub models whose terms allow modification and use in games), downloaded once, then recoloured, re-outfitted, given gear and animated by Blender scripts.
 - **Shading:** custom toon shader with ramp, rim light and outlines (`shaders/`), plus a screen filter with grain,
   vignette and colour fringing, and an optional CRT mode.
 - **Environments and props:** Blender scripts (`tools/blender/generators/`) for city pieces; CC0 Poly Haven models for

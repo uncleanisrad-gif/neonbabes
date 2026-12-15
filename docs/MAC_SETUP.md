@@ -78,6 +78,5 @@ Only after we choose to benchmark it. These downloads are tens of gigabytes and 
 
 - MFLUX (image generation) and the Hunyuan3D Mac port: set up by `tools/local_ai/scripts/setup_mac.sh images|hunyuan`.
 - Ollama, only if you want Claude replaced by a fully offline local model (that model would not be Claude).
-- VRoid Studio (free, Mac App Store/Steam): only if we decide Claude may operate it on screen.
 
 Have about **100 GB free disk** before step 7. Steps 1–6 need about 10 GB.

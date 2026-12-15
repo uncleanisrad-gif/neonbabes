@@ -132,12 +132,37 @@ def pose(frame, legs=(0, 0), knees=(0, 0), arms=(0, 0), elbows=(0, 0), lean=0, b
         set_rot(B["forearm" + s], rot(X, elbows[i]), frame)
 
 
+# Ground contact: after posing a frame, move the hips so the lowest foot point is where it is at rest.
+# The walk/run/idle swung a toe up to 12 cm through the floor (motion test, 2026-12-16).
+GROUNDED = {"idle", "walk", "run", "spin"}
+FEET = [pb for pb in arm.pose.bones if re.search(r"foot|toe|ankle", pb.name, re.I)]
+
+
+def _foot_min():
+    bpy.context.view_layer.update()
+    W = arm.matrix_world
+    return min(min((W @ pb.head).z, (W @ pb.tail).z) for pb in FEET)
+
+
+def _ground(frame):
+    if not FEET:
+        return
+    hips = B["hips"]
+    bpy.context.scene.frame_set(frame)
+    drop = _foot_min() - REST_FOOT_Z
+    if abs(drop) > 1e-4:
+        up = (arm.matrix_world.to_3x3() @ (hips.bone.matrix_local.to_3x3() @ hips.location)).z
+        set_loc(hips, up - drop, frame)
+
+
 def action(name, frames, fn):
     act = bpy.data.actions.new(name)
     arm.animation_data_create()
     arm.animation_data.action = act
     for f in range(frames + 1):
         fn(f, f / frames)
+        if name in GROUNDED:
+            _ground(f)
     track = arm.animation_data.nla_tracks.new()
     track.name = name
     track.strips.new(name, 0, act)
@@ -145,6 +170,8 @@ def action(name, frames, fn):
 
 
 S = lambda t, ph=0.0: math.sin(2 * math.pi * (t + ph))
+REST_FOOT_Z = _foot_min() if FEET else 0.0
+print("feet bones:", [pb.name for pb in FEET], "rest foot z:", round(REST_FOOT_Z, 3))
 action("idle", 60, lambda f, t: pose(f, arms=(4 * S(t), 4 * S(t)), elbows=(-8, -8), lean=1.5 * S(t), bob=0.008 * S(t), head=-1.5 * S(t)))
 action("run", 18, lambda f, t: pose(f, legs=(-38 * S(t), 38 * S(t)), knees=(35 + 35 * S(t, 0.25), 35 - 35 * S(t, 0.25)),
                                      arms=(35 * S(t), -35 * S(t)), elbows=(-70, -70), lean=-12, bob=0.035 * abs(S(t)) - 0.02))

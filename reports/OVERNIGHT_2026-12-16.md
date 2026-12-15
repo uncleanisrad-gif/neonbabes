@@ -105,3 +105,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   flat_texture dissolves degenerate faces. ~265 s per asset fully local (shape 240 s of it).
   Sheet reports/assets/suite_night1_round3_5a88923d/sheet.png. Round 4 queued: neon sign, bin, dumpster, AC unit,
   building section, punk biker mob, turret.
+- 05:10 In-game frame with fully local round-3 props (crate, barrier, lamp, robot dog) + heroine + motorbike: reports/look_test/props_round3.png. Vending machine placed inside a wall (placement to fix). Round 4 running.

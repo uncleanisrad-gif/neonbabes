@@ -22,7 +22,7 @@ Designs and prompts: `tools/characters/heroines.json` (from the concepts in DESI
 | 7. Engine check (loads, skin, 5 animations) | `tests/asset_check.gd` | **tested** |
 
 Retries: if rigging fails (usually arms touching the body), the next seed is tried, up to 3 attempts,
-within one deadline (600 s, your 10-minute target; set in heroines.json). Results go to `reports/characters/run_<id>/`.
+with no time cap (owner decision 2026-12-15; a 2-hour stall guard stops frozen processes, and times are reported against the old 10-minute target). Results go to `reports/characters/run_<id>/`.
 `--promote` copies a passing heroine into `assets/characters/`. Nothing is replaced otherwise.
 
 ## What was measured (cloud Linux container, 2026-12-15)

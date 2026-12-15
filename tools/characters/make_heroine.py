@@ -100,7 +100,8 @@ def make(h, d, run_dir, args):
     out = run_dir / h["id"]
     out.mkdir(parents=True)
     started = time.monotonic()
-    deadline = started + d["max_seconds"]
+    # Owner decision 2026-12-15: no cap (max_seconds null); only a stall guard stops a frozen process.
+    deadline = started + (d["max_seconds"] or d.get("stall_guard_seconds", 7200))
     env = os.environ.copy()
     env.update(PYTORCH_ENABLE_MPS_FALLBACK="1", HF_HUB_DISABLE_TELEMETRY="1")
     models = ai_config().get("hy3dgen_models")  # local Hunyuan weights, e.g. fetched from ModelScope
@@ -145,6 +146,9 @@ def make(h, d, run_dir, args):
         if time.monotonic() > deadline:
             break
     result["seconds"] = round(time.monotonic() - started, 1)
+    if d.get("target_seconds"):  # reported against the old 10-minute goal, not enforced
+        result["target_seconds"] = d["target_seconds"]
+        result["within_target"] = result["seconds"] <= d["target_seconds"]
     if result["status"] != "failed" and args.promote:
         dest = ROOT / "assets/characters" / f"{h['id']}.glb"
         shutil.copy2(result["asset"], dest)
@@ -166,7 +170,7 @@ def main():
     data = json.loads((Path(__file__).parent / "heroines.json").read_text())
     d = {**data["defaults"], "common_prompt": data["common_prompt"]}
     if args.allow_downloads:
-        d["max_seconds"] = 7200  # first-time downloads are setup time, not production time
+        d["max_seconds"] = d["max_seconds"] or 7200  # first-time downloads are setup time
     chosen = [h for h in data["heroines"] if args.heroine in ("all", h["id"])]
     if not chosen:
         p.error(f"unknown heroine {args.heroine!r}")

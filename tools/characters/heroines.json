@@ -27,6 +27,9 @@
     "shape_preset": "mini-turbo",
     "paint_preset": "2.0-turbo",
     "attempts": 3,
-    "max_seconds": 600
-  }
+    "max_seconds": null,
+    "stall_guard_seconds": 7200,
+    "target_seconds": 600
+  },
+  "_cap_note": "Owner decision 2026-12-15: no time cap on heroine builds. max_seconds null = no cap; stall_guard_seconds only stops a frozen process; target_seconds (the old 10-minute goal) is reported, not enforced."
 }

@@ -42,7 +42,9 @@ docs/history as evidence, not current execution requests.
   texture rebaking or skin transfer. The static local-AI processor rejects rigs.
 - Separate a technical pass from visual approval. Placeholder fallback and failed
   generation must remain visible in reports. Never pad polygon counts to claim quality.
-- Serial GPU work, cached weights, bounded retries, one total 600-second job deadline.
+- Serial GPU work, cached weights, bounded retries, one total 600-second job deadline for props.
+  **Owner decision (2026-12-15): heroine builds have no time cap**; only a 2-hour stall guard. Their
+  time is still reported against the old 10-minute target.
   First installation/download is setup time; report it separately.
 
 ## Verification

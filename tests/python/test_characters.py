@@ -35,7 +35,10 @@ class HeroineSpecTests(unittest.TestCase):
         self.assertIn(str(Path("/tmp/x.glb").resolve()), list(map(str, steps[0][1])))  # /private/tmp on macOS
 
     def test_deadline_and_budget_are_bounded(self):
-        self.assertLessEqual(D["max_seconds"], 600)
+        # Owner decision 2026-12-15: no cap on heroine builds, only a bounded stall guard.
+        self.assertIsNone(D["max_seconds"])
+        self.assertLessEqual(D["stall_guard_seconds"], 7200)
+        self.assertEqual(D["target_seconds"], 600)
         self.assertLessEqual(D["triangle_budget"], 60000)  # validator's character maximum
 
 

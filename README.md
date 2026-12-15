@@ -22,7 +22,11 @@ scripts/enemy.gd        patrolling enemy
 scripts/pickup.gd       shards, relic, goal
 scripts/input_setup.gd  controller and keyboard bindings
 scripts/main.gd         game state, HUD, test level
-tests/                  headless checks
+shaders/                toon, two-sided toon and outline shaders
+scripts/toon_materials.gd  applies the toon look to imported models
+assets/characters/      generated character models (.glb)
+tools/blender/          Blender scripts that generate the characters
+tests/                  headless checks and render scripts
 ```
 
 ## Tests
@@ -30,4 +34,11 @@ tests/                  headless checks
 ```bash
 godot --headless -s res://tests/jump_metrics.gd   # jump heights and distances
 godot --headless -s res://tests/interactions.gd   # crate and enemy rules
+```
+
+## Rebuild a character
+
+```bash
+pip install bpy   # Blender as a Python module (needs Python 3.13)
+python tools/blender/build_mei.py assets/characters/mei.glb
 ```

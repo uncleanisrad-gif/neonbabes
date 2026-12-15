@@ -86,15 +86,27 @@ and side-on 2.5D sections, made by switching the camera offset per section.
 
 1. ✅ Rough prototype: moveset, swapping, rail camera, crates, enemies, checkpoints, HUD, pause, rumble, tests.
 2. Playtest on a real controller and tune the feel. ← **you are here**
-3. Toon shader and outlines; the first heroine test model.
+3. ✅ Toon shader and outlines (`shaders/`); 🔶 Mei test model (`tools/blender/build_mei.py`), waiting for your feedback.
 4. A finished vertical-slice level: themed art, sound, music, menus.
 5. More levels, a hub or level select, bosses, saving.
 
+## World (first direction, from the environment references)
+
+A rain-soaked neon megacity at night. The mood comes from late-80s and 90s sci-fi noir,
+but the city, its brands and its vehicles are our own.
+
+- **Palette:** deep navy and black, lit by magenta, cyan and amber neon. The heroines' toon shading takes colored rim light from signs.
+- **Corridor levels fit the city naturally:** alleys and wet streets (into the screen), rooftops and billboards
+  (long-jump gaps), maintenance tunnels (chase sections), elevated rail lines (side-scrolling sections).
+- **Atmosphere:** rain particles, puddle reflections, steam vents, layered fog with skyline silhouettes far away,
+  and giant animated billboards.
+- **Level objects can become city props:** shipping crates, vending-machine "bounce crates", unstable power-cell
+  "explosive crates", and armored security lockers as "steel crates".
+
 ## Open questions
 
-- The world and setting (the theme of the first level).
 - Final names, personalities and how much story.
-- What replaces the placeholder crate types and the shard collectible.
+- What replaces the shard collectible.
 
 ## Character concepts (first pass, from the references)
 

@@ -14,6 +14,10 @@ Replaces Hunyuan paint (owner 2026-12-15: painted textures wrong; cel look wants
    "Hair" (two-sided in ToonMaterials).
 6. --face-texture: the head's front-visible faces get UVs into the concept and an image material
    ("Face"), so eyes and mouth stay crisp.
+7. --mirror-back: faces seen from the back (+Y) take the colour at the same (x, z) of the front view,
+   assuming front/back look alike (crates, machines, barriers). Without it the whole back was filled
+   from the nearest front region, which left large wrong-colour blotches (round-2 props, 2026-12-16).
+Always ends with a smart UV unwrap (plain-colour materials need no texture, but game assets must have UVs).
 """
 import json
 import sys
@@ -30,6 +34,7 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 src, concept, out, report_path = map(Path, argv[:4])
 opt = {"--tris": 50000, "--colors": 8, "--height": 0.0, "--longest": 0.0}
 face_texture = "--face-texture" in argv
+mirror_back = "--mirror-back" in argv
 for i, a in enumerate(argv):
     if a in opt:
         opt[a] = float(argv[i + 1]) if a in ("--height", "--longest") else int(argv[i + 1])
@@ -96,6 +101,19 @@ for p in me.polygons:
         if 0 <= int(v) < H and 0 <= int(u) < W and alpha[int(v), int(u)]:
             visible[p.index] = True
 rep["front_visible_faces"] = int(visible.sum())
+if mirror_back:
+    back = Vector((0, 1, 0))
+    nb = 0
+    for p in me.polygons:
+        if visible[p.index] or p.normal.dot(back) < 0.15:
+            continue
+        hit = bvh.ray_cast(p.center + back * 1e-3, back)
+        if hit[0] is None:
+            u, v = uv_img[p.index]
+            if 0 <= int(v) < H and 0 <= int(u) < W and alpha[int(v), int(u)]:
+                visible[p.index] = True
+                nb += 1
+    rep["back_mirrored_faces"] = nb
 
 # 3. palette: k-means in Lab with lightness down-weighted, so light and shadow of one material
 #    stay one region; then a 2D mode filter on the concept's label map removes line art and speckle.
@@ -251,6 +269,13 @@ me.update()
 rep["scale"] = round(float(scale), 4)
 rep["size_m"] = [round(float(x), 3) for x in (hi - lo) * scale]
 
+if not me.uv_layers:
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(island_margin=0.01)
+    bpy.ops.object.mode_set(mode="OBJECT")
 rep["palette"] = [{"name": names[j], "rgb": [round(float(c), 3) for c in cent_rgb[j]],
                    "faces": int((labels == j).sum())} for j in used]
 bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=False)

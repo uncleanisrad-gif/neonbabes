@@ -135,6 +135,7 @@ def main():
         tris = a.get("tris", {"character": 20000, "prop": 6000, "environment": 12000}[a["category"]])
         args = [shape, rgba, d / "asset.glb", d / "flat.json", "--tris", tris, "--colors", a.get("colors", 6)]
         args += ["--face-texture"] if a["category"] == "character" else []
+        args += ["--mirror-back"] if a.get("mirror_back", a["category"] != "character") else []
         args += ["--height", a["height"]] if "height" in a else ["--longest", a.get("longest", 1.0)]
         _, r["seconds"]["texture"] = blender(ROOT / "tools/blender/flat_texture.py", *args, log=d / "flat.log")
         if not (d / "asset.glb").exists():

@@ -18,6 +18,7 @@ static func setup() -> void:
 	_add("special", [_key(KEY_L), _btn(JOY_BUTTON_Y)])
 	_add("swap_prev", [_key(KEY_Q), _btn(JOY_BUTTON_LEFT_SHOULDER)])
 	_add("swap_next", [_key(KEY_E), _btn(JOY_BUTTON_RIGHT_SHOULDER)])
+	_add("toggle_crt", [_key(KEY_C), _btn(JOY_BUTTON_BACK)])
 	_add("pause", [_key(KEY_ESCAPE), _key(KEY_ENTER), _btn(JOY_BUTTON_START)])
 
 

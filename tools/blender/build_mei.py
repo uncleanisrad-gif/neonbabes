@@ -18,7 +18,7 @@ from mathutils import Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-OUT = Path(sys.argv[-1] if sys.argv[-1].endswith(".glb") else "mei.glb").resolve()
+OUT = Path(next((a for a in sys.argv[1:] if a.endswith(".glb")), "mei.glb")).resolve()
 
 # ----------------------------------------------------------------- palette (sRGB)
 PALETTE = {

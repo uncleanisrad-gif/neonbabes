@@ -9,9 +9,9 @@ extends CharacterBody3D
 signal died
 
 const CHARACTERS := [
-	{"name": "Aiko", "color": Color(0.95, 0.42, 0.62), "special": "glide", "hint": "Glide: hold Y in the air"},
-	{"name": "Rin", "color": Color(0.32, 0.62, 1.0), "special": "dash", "hint": "Air dash: press Y in the air"},
-	{"name": "Mei", "color": Color(1.0, 0.72, 0.22), "special": "power_slam", "hint": "Power slam: press Y in the air (breaks steel)"},
+	{"name": "Aiko", "color": Color(0.95, 0.42, 0.62), "hair": Color(0.86, 0.82, 0.98), "special": "glide", "hint": "Glide: hold Y in the air"},
+	{"name": "Rin", "color": Color(0.32, 0.62, 1.0), "hair": Color(1.0, 0.36, 0.72), "special": "dash", "hint": "Air dash: press Y in the air"},
+	{"name": "Mei", "color": Color(1.0, 0.72, 0.22), "hair": Color(0.2, 0.17, 0.26), "special": "power_slam", "hint": "Power slam: press Y in the air (breaks steel)"},
 ]
 
 @export_group("Run")
@@ -80,7 +80,12 @@ var _dash_used := false
 var _gliding := false
 var _was_on_floor := true
 
+const MODEL_PATH := "res://assets/characters/heroine_base.glb"
+
 var _visual: Node3D
+var _model: Node3D
+var _anim: AnimationPlayer
+var _hair_materials: Array[ShaderMaterial] = []
 var _body_mesh: MeshInstance3D
 var _material: StandardMaterial3D
 var _shadow: MeshInstance3D
@@ -101,6 +106,8 @@ func _ready() -> void:
 func set_character(index: int) -> void:
 	character_index = wrapi(index, 0, CHARACTERS.size())
 	_material.albedo_color = CHARACTERS[character_index].color
+	for m in _hair_materials:
+		m.set_shader_parameter("albedo", CHARACTERS[character_index].hair)
 	_gliding = false
 
 
@@ -402,6 +409,43 @@ func _build_body() -> void:
 	_material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	_material.specular_mode = BaseMaterial3D.SPECULAR_TOON
 
+	if ResourceLoader.exists(MODEL_PATH):
+		_build_model()
+	else:
+		_build_capsule()
+	_build_shadow()
+
+
+## Placeholder heroine body (licensed sample model, see CREDITS.md). It faces
+## +Z, our "forward" is -Z, so it sits under a pivot turned around.
+func _build_model() -> void:
+	var pivot := Node3D.new()
+	pivot.rotation.y = PI
+	_visual.add_child(pivot)
+	_model = (load(MODEL_PATH) as PackedScene).instantiate()
+	pivot.add_child(_model)
+	ToonMaterials.apply(_model, 0.006)
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		mi.layers = 2
+		for i in mi.mesh.get_surface_count():
+			var src: Material = mi.mesh.surface_get_material(i)
+			if src and "hair" in src.resource_name.to_lower():
+				var m := mi.get_surface_override_material(i) as ShaderMaterial
+				if m == null:
+					continue
+				m.set_shader_parameter("albedo_texture", null)
+				_hair_materials.append(m)
+	var players := _model.find_children("*", "AnimationPlayer", true, false)
+	if players:
+		_anim = players[0] as AnimationPlayer
+		for loop_name in ["idle", "run"]:
+			if _anim.has_animation(loop_name):
+				_anim.get_animation(loop_name).loop_mode = Animation.LOOP_LINEAR
+		_anim.play("idle")
+
+
+func _build_capsule() -> void:
 	_body_mesh = MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.4
@@ -424,6 +468,8 @@ func _build_body() -> void:
 	visor.layers = 2
 	_visual.add_child(visor)
 
+
+func _build_shadow() -> void:
 	# Blob shadow straight down: the main depth cue for 3D jumps.
 	_shadow_ray = RayCast3D.new()
 	_shadow_ray.target_position = Vector3(0.0, -40.0, 0.0)
@@ -469,6 +515,24 @@ func _update_visual(delta: float) -> void:
 	if _spin_timer > 0.0:
 		spin_angle = (1.0 - _spin_timer / spin_time) * TAU * 3.0
 	_visual.basis = Basis(Vector3.UP, _yaw + spin_angle).scaled_local(_scale_current)
+	_update_animation()
+
+
+func _update_animation() -> void:
+	if _anim == null:
+		return
+	var wanted := "idle"
+	var speed := 1.0
+	if _spin_timer > 0.0:
+		wanted = "spin"
+	elif not is_on_floor():
+		wanted = "jump" if velocity.y > 0.0 else "fall"
+	elif _horizontal_speed() > 0.5:
+		wanted = "run"
+		speed = clampf(_horizontal_speed() / run_speed, 0.5, 1.6)
+	if _anim.current_animation != wanted:
+		_anim.play(wanted, 0.08)
+	_anim.speed_scale = speed
 
 
 var _scale_current := Vector3.ONE

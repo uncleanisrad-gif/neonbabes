@@ -20,6 +20,7 @@ var player: Player
 var camera: CameraRail
 var rail: Path3D
 var hud: Label
+var film: ColorRect
 var banner: Label
 
 var _ground_mat: StandardMaterial3D
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_level()
 	_build_player_and_camera()
+	CityDressing.rain(camera)
 	_build_hud()
 	_update_hud()
 
@@ -48,6 +50,9 @@ func _process(_delta: float) -> void:
 			return
 		get_tree().paused = not get_tree().paused
 		banner.text = "PAUSED" if get_tree().paused else ""
+	if Input.is_action_just_pressed("toggle_crt"):
+		var m: ShaderMaterial = film.material
+		m.set_shader_parameter("crt", not m.get_shader_parameter("crt"))
 	if not player.dead and player.global_position.y < DEATH_HEIGHT:
 		player.die()
 	_update_hud()
@@ -106,8 +111,10 @@ func _on_player_died() -> void:
 # ---------------------------------------------------------------- level
 
 func _build_level() -> void:
-	_ground_mat = _toon(Color(0.42, 0.7, 0.42))
-	_wall_mat = _toon(Color(0.55, 0.5, 0.62))
+	_ground_mat = _toon(Color(0.2, 0.21, 0.26))
+	_ground_mat.metallic = 0.4
+	_ground_mat.roughness = 0.15  # wet asphalt: reflects the neon
+	_wall_mat = _toon(Color(0.32, 0.3, 0.38))
 
 	# Rail for the camera: straight down the corridor with a gentle bend.
 	rail = Path3D.new()
@@ -120,7 +127,7 @@ func _build_level() -> void:
 
 	# --- Section 1: start, basic crates, a short pit.
 	_block(Vector3(0, -0.5, -9), Vector3(7, 1, 26))
-	_label(Vector3(0, 2.5, -3), "Stick: run   A: jump (hold = higher)   A in air: double jump\nX: spin   B/RT: crouch, slide, body slam (in air)\nLB/RB: swap heroine   Y: heroine special")
+	_label(Vector3(0, 2.5, -3), "Stick: run   A: jump (hold = higher)   A in air: double jump\nX: spin   B/RT: crouch, slide, body slam (in air)\nLB/RB: swap heroine   Y: heroine special   Back/C: CRT filter")
 	_crate(Vector3(-1.5, 0, -8))
 	_crate(Vector3(1.5, 0, -8))
 	_crate(Vector3(0, 0, -12))
@@ -175,6 +182,16 @@ func _build_level() -> void:
 	_crate(Vector3(3, 0, -126), Crate.Type.BOUNCE)
 	_shards_line(Vector3(1, 0.3, -112), Vector3(2, 0.3, -138), 8)
 	_pickup(Vector3(2, 0.2, -141), "goal")
+
+	# Generated city pieces along the street (visual only; the floor is 2 m below the walkway).
+	CityDressing.build(level, 0.0, -145.0)
+	var street := MeshInstance3D.new()
+	var street_mesh := PlaneMesh.new()
+	street_mesh.size = Vector2(14, 160)
+	street.mesh = street_mesh
+	street.material_override = _ground_mat
+	street.position = Vector3(1, -2.0, -70)
+	level.add_child(street)
 
 
 func _block(center: Vector3, size: Vector3, mat: Material = null) -> void:
@@ -245,11 +262,18 @@ func _toon(color: Color) -> StandardMaterial3D:
 func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.55, 0.75, 0.95)
+	env.background_color = Color(0.03, 0.03, 0.07)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.6, 0.65, 0.8)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_color = Color(0.45, 0.5, 0.8)
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.glow_enabled = true
+	env.glow_intensity = 0.9
+	env.glow_bloom = 0.1
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.12, 0.1, 0.22)
+	env.fog_density = 0.025
+	env.ssr_enabled = true
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -257,7 +281,8 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, 30, 0)
 	sun.shadow_enabled = true
-	sun.light_energy = 0.75
+	sun.light_energy = 0.45
+	sun.light_color = Color(0.6, 0.65, 1.0)
 	add_child(sun)
 
 
@@ -277,6 +302,17 @@ func _build_player_and_camera() -> void:
 
 
 func _build_hud() -> void:
+	var post := CanvasLayer.new()
+	post.layer = -1
+	add_child(post)
+	film = ColorRect.new()
+	film.set_anchors_preset(Control.PRESET_FULL_RECT)
+	film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var film_mat := ShaderMaterial.new()
+	film_mat.shader = load("res://shaders/film_look.gdshader")
+	film.material = film_mat
+	post.add_child(film)
+
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Label.new()

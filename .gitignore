@@ -2,3 +2,4 @@
 export/
 *.tmp
 assets/tests/
+assets/generated/

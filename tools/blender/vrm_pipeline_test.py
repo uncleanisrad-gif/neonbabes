@@ -30,6 +30,14 @@ shutil.copy(src, tmp)
 bpy.ops.import_scene.gltf(filepath=str(tmp))
 
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+# Cleanup: remove importer-made bone display shapes, then helper meshes
+# that are not skinned to the skeleton.
+for pb in arm.pose.bones:
+    pb.custom_shape = None
+for o in list(bpy.data.objects):
+    if o.type == "MESH" and not any(m.type == "ARMATURE" for m in o.modifiers):
+        print("removed unskinned helper mesh:", o.name)
+        bpy.data.objects.remove(o)
 lower = arm.data.bones[names["rightLowerArm"]]
 hand = arm.data.bones[names["rightHand"]]
 a = arm.matrix_world @ lower.head_local
@@ -67,6 +75,11 @@ for r0, r1 in zip(rings, rings[1:]):
 for ring in (rings[0], rings[-1]):
     bm.faces.new(ring)
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+bm_uv = bm.loops.layers.uv.new("UVMap")
+for f in bm.faces:  # simple cylindrical UVs
+    for loop in f.loops:
+        p = loop.vert.co - a
+        loop[bm_uv].uv = (math.atan2(p.dot(v), p.dot(u)) / (2 * math.pi) + 0.5, p.dot(d) / length)
 mesh = bpy.data.meshes.new("Gauntlet")
 bm.to_mesh(mesh)
 for p in mesh.polygons:
@@ -77,11 +90,12 @@ mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.5
 mesh.materials.append(mat)
 g = bpy.data.objects.new("Gauntlet", mesh)
 bpy.context.scene.collection.objects.link(g)
-# Attach to the forearm bone so it follows animation.
+# Skin it 100% to the forearm bone: the standard, export-safe way to attach gear.
 g.parent = arm
-g.parent_type = "BONE"
-g.parent_bone = lower.name
-g.matrix_parent_inverse = (arm.matrix_world @ lower.matrix_local @ __import__("mathutils").Matrix.Translation((0, lower.length, 0))).inverted()
+group = g.vertex_groups.new(name=lower.name)
+group.add(list(range(len(mesh.vertices))), 1.0, "REPLACE")
+mod = g.modifiers.new("Armature", "ARMATURE")
+mod.object = arm
 
 bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB")
 print("exported", out)

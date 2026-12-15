@@ -35,7 +35,7 @@ class HeroineSpecTests(unittest.TestCase):
         self.assertIn("/tmp/x.glb", list(map(str, steps[0][1])))
 
     def test_deadline_and_budget_are_bounded(self):
-        self.assertLessEqual(D["max_seconds"], 1800)
+        self.assertLessEqual(D["max_seconds"], 600)
         self.assertLessEqual(D["triangle_budget"], 60000)  # validator's character maximum
 
 

@@ -1,0 +1,49 @@
+# Runs the gameplay tests on every push, then builds Mac/Windows/Linux and
+# attaches them to the run as downloadable artifacts.
+name: ci
+on: [push, pull_request, workflow_dispatch]
+
+env:
+  GODOT_VERSION: 4.6-stable
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.6-stable
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        run: |
+          curl -sL -o godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}_linux.x86_64 godot
+          curl -sL -o tpl.tpz "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          T=~/.local/share/godot/export_templates/4.6.stable
+          mkdir -p "$T"
+          unzip -qoj tpl.tpz templates/macos.zip templates/linux_release.x86_64 \
+            templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe \
+            templates/version.txt -d "$T"
+          rm tpl.tpz
+
+      - name: Import assets
+        run: ./godot --headless --import || true
+
+      - name: Gameplay tests
+        run: |
+          ./godot --headless -s tests/interactions.gd | tee interactions.txt
+          grep -q "^0 failure(s)" interactions.txt
+          timeout 900 ./godot --headless -s tests/jump_metrics.gd
+
+      - name: Export builds
+        run: |
+          mkdir -p export/macos export/linux export/windows
+          ./godot --headless --export-release "macOS" export/macos/NeonHeroines.zip
+          ./godot --headless --export-release "Linux" export/linux/NeonHeroines.x86_64
+          ./godot --headless --export-release "Windows" export/windows/NeonHeroines.exe
+
+      - uses: actions/upload-artifact@v4
+        with: { name: NeonHeroines-macos, path: export/macos/NeonHeroines.zip }
+      - uses: actions/upload-artifact@v4
+        with: { name: NeonHeroines-windows, path: export/windows }
+      - uses: actions/upload-artifact@v4
+        with: { name: NeonHeroines-linux, path: export/linux }

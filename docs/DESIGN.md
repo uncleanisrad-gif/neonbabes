@@ -76,19 +76,24 @@ and side-on 2.5D sections, made by switching the camera offset per section.
 
 ## Art pipeline
 
-- **Characters:** made by Claude as Blender Python scripts: low-poly meshes, a painted-on face texture, a skeleton and
-  keyframed animation. Expect a stylized, late-PS2 low-poly look with modern toon shading, not high-detail models.
-  First a test model of one heroine for approval. If you don't like it, the fallback is VRoid Studio.
-- **Shading:** for now Godot's built-in toon diffuse. Next: a custom toon shader with a ramp, rim light and outlines.
-- **Environments and objects:** generic placeholder shapes now, to be replaced later.
+Full details and measured benchmark: [ASSET_PIPELINE.md](ASSET_PIPELINE.md).
+
+- **Characters:** a licensed VRM anime base model (placeholder: Seed-san, see CREDITS.md), customised by script
+  (gear, hair colour), animated by script (`tools/blender/animate_humanoid.py`). The fully code-built style was rejected.
+  The three real heroines need their own base models: VRoid Studio driven on your Mac, or bought/free VRoid Hub models.
+- **Shading:** custom toon shader with ramp, rim light and outlines (`shaders/`), plus a screen filter with grain,
+  vignette and colour fringing, and an optional CRT mode.
+- **Environments and props:** Blender scripts (`tools/blender/generators/`) for city pieces; CC0 Poly Haven models for
+  organic props. Every asset goes through `tools/assets/run_pipeline.py`: generate, validate, retry, fallback, engine check.
 
 ## Roadmap
 
 1. ✅ Rough prototype: moveset, swapping, rail camera, crates, enemies, checkpoints, HUD, pause, rumble, tests.
-2. Playtest on a real controller and tune the feel. ← **you are here**
-3. ✅ Toon shader and outlines (`shaders/`); 🔶 Mei test model (`tools/blender/build_mei.py`), waiting for your feedback.
-4. A finished vertical-slice level: themed art, sound, music, menus.
-5. More levels, a hub or level select, bosses, saving.
+2. ✅ Toon shader, outlines, screen filter. ✅ Asset pipeline benchmark.
+3. ✅ Prototype 0.1: animated placeholder heroine, rainy neon street, Mac/Windows/Linux exports.
+4. Playtest on a real controller and tune the feel. ← **you are here**
+5. The three real heroine models, then a finished vertical-slice level: art, sound, music, menus.
+6. More levels, a hub or level select, bosses, saving.
 
 ## Art direction (picked from the contact sheet)
 

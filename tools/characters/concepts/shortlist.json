@@ -1,0 +1,9 @@
+{
+  "_note": "Owner's shortlist of character concepts to explore further, after the art style is settled. Images are in reports/ (git-ignored); prompts and seed are in the round files, so they can be re-rendered exactly.",
+  "decided": "2026-12-15",
+  "mei_round3": {
+    "spec": "tools/characters/concepts/mei_round3.json",
+    "keep": ["01_slit_gown", "10_showgirl", "20_kunoichi"],
+    "caution": {"20_kunoichi": "Short white bob + short black gothic dress + thigh-highs reads close to an existing character (2B); change hair and dress silhouette while developing it."}
+  }
+}

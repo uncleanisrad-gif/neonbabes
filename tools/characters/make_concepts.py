@@ -55,7 +55,9 @@ def main():
     for c in concepts:
         seed = c.get("seed", spec.get("seed", 101))
         png = out / f"{c['id']}.png"
-        argv = list(map(str, image_argv(cfg, d, c["prompt"], seed, png)))
+        # Style studies keep one character and vary only the style: "style" + spec "character".
+        text = " ".join(t for t in (c.get("style"), spec.get("character"), c.get("prompt")) if t)
+        argv = list(map(str, image_argv(cfg, d, text, seed, png)))
         t = time.monotonic()
         try:
             r = subprocess.run(argv, cwd=mh.AI, env=env, capture_output=True, text=True,

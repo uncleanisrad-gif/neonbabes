@@ -72,7 +72,8 @@ def plan(h, d, seed, work, from_mesh):
         steps += [
             ("image", [AI / cfg["image_executable"], "--model", cfg["image_model"],
                        "--prompt", f'{d["common_prompt"]} {h["prompt"]}', "--seed", seed, "--steps", "9",
-                       "--width", d["image_width"], "--height", d["image_height"], "--output", image], AI),
+                       "--width", d["image_width"], "--height", d["image_height"], "--output", image,
+                       *cfg.get("image_extra_args", [])], AI),
             ("shape", [hy_py, "main.py", "--seed", seed, "shape", "--image", image,
                        "--shape-preset", d["shape_preset"], "--output", shape], hy_dir),
             ("paint", [hy_py, "main.py", "--seed", seed, "paint", "--image", image, "--mesh", shape,
@@ -99,6 +100,9 @@ def make(h, d, run_dir, args):
     deadline = started + d["max_seconds"]
     env = os.environ.copy()
     env.update(PYTORCH_ENABLE_MPS_FALLBACK="1", HF_HUB_DISABLE_TELEMETRY="1")
+    models = ai_config().get("hy3dgen_models")  # local Hunyuan weights, e.g. fetched from ModelScope
+    if models:
+        env["HY3DGEN_MODELS"] = str((AI / models).resolve())
     if not args.allow_downloads:
         env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     result = {"id": h["id"], "status": "failed", "attempts": [], "art_quality": "not_evaluated"}

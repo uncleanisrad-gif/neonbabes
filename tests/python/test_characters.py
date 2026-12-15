@@ -32,7 +32,7 @@ class HeroineSpecTests(unittest.TestCase):
     def test_from_mesh_skips_ai_stages_and_rigs_that_mesh(self):
         steps = mh.plan(DATA["heroines"][0], D, 101, Path("/tmp/w"), "/tmp/x.glb")
         self.assertEqual(steps[0][0], "rig")
-        self.assertIn("/tmp/x.glb", list(map(str, steps[0][1])))
+        self.assertIn(str(Path("/tmp/x.glb").resolve()), list(map(str, steps[0][1])))  # /private/tmp on macOS
 
     def test_deadline_and_budget_are_bounded(self):
         self.assertLessEqual(D["max_seconds"], 600)

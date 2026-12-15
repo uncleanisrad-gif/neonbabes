@@ -34,6 +34,12 @@ obj = bpy.context.view_layer.objects.active
 bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 tris0 = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+# Online image-to-3D meshes split vertices along every UV seam; collapse cannot cross those splits and
+# stalls ~30% over budget. Weld coincident vertices first (UVs are per face-corner, so they are kept).
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.remove_doubles(threshold=1e-6)
+bpy.ops.object.mode_set(mode="OBJECT")
 tri = obj.modifiers.new("tri", "TRIANGULATE")  # count what the exporter will write
 bpy.ops.object.modifier_apply(modifier="tri")
 for _ in range(4):  # collapse can land a little over the target: repeat until inside the budget
@@ -45,6 +51,11 @@ for _ in range(4):  # collapse can land a little over the target: repeat until i
     bpy.ops.object.modifier_apply(modifier="dec")
     tri = obj.modifiers.new("tri", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="tri")
+bpy.ops.object.mode_set(mode="EDIT")  # collapse can leave zero-area slivers
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.dissolve_degenerate(threshold=1e-5)
+bpy.ops.mesh.quads_convert_to_tris()
+bpy.ops.object.mode_set(mode="OBJECT")
 co = [v.co for v in obj.data.vertices]
 lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
 hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))

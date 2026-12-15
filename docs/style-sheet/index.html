@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art direction contact sheet</title>
+<meta name="claude:search" content="A contact sheet of 50 possible art directions for an anime-style 3D platformer set in a neon city. Each card shows a small shading and palette swatch, reference games and films, key traits, how well it fits the setting and how the characters could be produced. Filter the cards, star favourites and copy the shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111015);--card:light-dark(#ffffff,#1b1a21);--ink:light-dark(#151419,#f1eff5);--mute:light-dark(#5d5a66,#a9a5b4);--line:light-dark(#e2e0e6,#2c2a34);--acc:light-dark(#c81d68,#ff4f9a);--accbg:light-dark(#fde7f0,#3a1628)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,50px)/1.05 Archivo,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+h2{font:700 22px/1.2 Archivo,sans-serif;margin:0 0 10px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:17px}
+.mute{color:var(--mute)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:16px}
+.key{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.key b{display:block;font-size:15px}
+.bar{padding-inline:max(4vw,16px);position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.picks{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.picks .n{font-weight:600}
+#copy{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.c.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sw{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden}
+.ball{width:44%;aspect-ratio:1;border-radius:50%}
+.num{position:absolute;left:10px;top:8px;font:800 15px Archivo,sans-serif;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 8px}
+.pick{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;line-height:1;background:rgba(0,0,0,.55);color:#fff;border:0}
+.c.on .pick{background:var(--acc)}
+.pal{display:flex;height:10px}.pal i{flex:1}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font:700 18px/1.2 Archivo,sans-serif;margin:0}
+.refs{font-size:14px;color:var(--mute)}
+.tr{font-size:14px;margin:0;padding-left:18px}
+.tr li{margin:1px 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;align-items:center}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.tag.rec{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.fit{display:flex;gap:3px;align-items:center;font-size:13px;color:var(--mute);margin-right:4px}
+.fit i{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.fit i.f{background:var(--acc)}
+.note{font-size:14px}
+.empty{padding:40px 0;text-align:center}
+.fam{grid-column:1/-1;font:700 20px Archivo,sans-serif;margin:14px 0 -4px}
+@media (prefers-reduced-motion:no-preference){.c{transition:box-shadow .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Art direction contact sheet</h1>
+<p class="lede">50 possible looks for the game, from modern anime games to 90s cyber-anime, comics and retro tech. Each card is scored for the rain-soaked neon city and says honestly how the characters would get made.</p>
+<p class="mute">With no artist budget, styles that need a commissioned artist are hidden. Use <b>Hide artist-only</b> to show them anyway. The swatches show shading, outlines and palette only, not model quality. Star the ones you like and press <b>Copy picks</b> to paste them back to me. Five or fewer is ideal.</p>
+<div class="keys">
+<div class="key"><b>Shader</b>The look comes mostly from rendering. I can build it, whatever the model.</div>
+<div class="key"><b>VRoid</b>You make the character in VRoid Studio (free, sliders, no skills needed); I import, shade, rig and animate.</div>
+<div class="key"><b>Buy</b>A ready-made anime model with a commercial-use license, about $20–150. I adapt it.</div>
+<div class="key"><b>Artist</b>Commissioned model, roughly $300–2,000+ per character. Needed for the highest quality.</div>
+<div class="key"><b>Claude</b>I can build the characters in code at an acceptable quality for this look. Only true for low-detail styles.</div>
+</div>
+</div>
+</header>
+
+<nav class="bar" aria-label="Filters">
+<div class="wrap">
+<div class="chips" id="routes"></div>
+<select id="fitmin" aria-label="Minimum fit for the neon city">
+<option value="1">Any fit</option><option value="3">Fit 3+</option><option value="4">Fit 4+</option><option value="5">Fit 5 only</option>
+</select>
+<button id="onlyrec" aria-pressed="false">My recommendations</button>
+<button id="noart" aria-pressed="true">Hide artist-only</button>
+<div class="picks"><span><span class="n" id="count">0</span> picked</span><button id="clear">Clear</button><button id="copy">Copy picks</button></div>
+</div>
+</nav>
+
+<main class="band">
+<div class="wrap grid" id="grid"></div>
+<p class="empty mute" id="none" hidden>No cards match these filters.</p>
+</main>
+
+<script>
+{
+// shade: cel2 cel3 soft halftone hatch flat ink paint rim pixel duo chrome glitch
+// pal: [shadow, base, light, background]
+const S = [
+["Modern anime games",[
+[1,"Premium gacha toon","Genshin Impact, Honkai: Star Rail","cel2","thin",["Soft 2-band cel with face shadow maps","Thin warm outlines, bright saturated palette","7 heads tall, polished hair highlights"],["#7a6fa8","#f4c7c3","#fff3ea","#cfe3f5"],3,["VRoid","Shader","Buy"],"The safe, familiar modern anime look. Bright by default; needs darker grading for the city."],
+[2,"Urban action anime","Zenless Zone Zero","cel2","thick",["Crisp cel, thick colored outlines","Street fashion, chunky accessories, bold accent colors","Expressive faces, snappy poses"],["#2b2540","#ff5d8f","#ffe14d","#1a1a24"],5,["VRoid","Shader","Buy"],"Closest modern match to anime heroines in a neon city. Strong pick.",1],
+[3,"Fighting-game cel","Guilty Gear Strive, Dragon Ball FighterZ","cel2","ink",["Hard 2-band cel with hand-tuned normals","Inner ink lines drawn on textures","Stepped, hand-keyed animation at 12–15 fps"],["#3a2c4a","#e8b49a","#fff6ee","#b8c6d8"],4,["Artist","Shader"],"Looks exactly like 2D anime in motion, but needs specialist modeling. Hard."],
+[4,"Comic rhythm action","Hi-Fi Rush","halftone","thick",["Thick outlines, halftone shadows","Bold primaries, cartoon squash and stretch","Flat graphic backgrounds"],["#1e3a8a","#ffcf3a","#fff","#f25c54"],3,["VRoid","Shader"],"Energetic and readable, more cartoon than anime."],
+[5,"Stylish red-black UI","Persona 5","flat","thick",["High-contrast red, black and white","Graphic menus and screen transitions","Clean cel characters"],["#111","#e50914","#fff","#1b1b1b"],4,["VRoid","Shader"],"Mostly a UI and graphic-design identity; works on top of most character styles."],
+[6,"Soft pastel school anime","Blue Archive","soft","thin",["Very soft shading, pastel tones","Cute 6-head proportions","Clean, bright, friendly"],["#a9b8e8","#fde2e4","#fff","#e8f1ff"],2,["VRoid","Buy"],"Clashes with a gritty neon city."],
+[7,"Dark sci-fi gacha","Punishing: Gray Raven","rim","thin",["Cel characters with metallic PBR armor","Strong rim light, dark palettes","Mechanical, combat-focused designs"],["#0e1320","#c9d2e3","#ff3b5c","#0a0d14"],5,["VRoid","Buy","Shader"],"Dark sci-fi anime. Great match for the city and Mei's gauntlet."],
+[8,"Detailed open-world anime","Wuthering Waves","cel3","thin",["3-band cel with PBR hair and fabric","High-detail outfits","Cinematic lighting"],["#3d4766","#e9c6b5","#fff","#9fb3c8"],4,["Buy","Artist","Shader"],"High production value; character models are the bottleneck."],
+[9,"Anime characters in a realistic world","Snowbreak, Tower of Fantasy","cel2","thin",["Cel-shaded heroines","Realistic, PBR neon city around them","Wet reflections, volumetric fog"],["#141a26","#f2c4b6","#7ef9ff","#0c1018"],5,["VRoid","Shader","Buy"],"The characters pop against a moody, realistic city. Strong pick.",1],
+[10,"Elegant stylized real","NieR: Automata","soft","none",["Near-real proportions with anime faces","Desaturated, elegant palette","No outlines"],["#4a4a4a","#d9d2c5","#f4f1ea","#8c8a83"],4,["Buy","Artist"],"Beautiful but needs high-quality models."],
+[11,"Gothic anime action","Code Vein","rim","thin",["Anime faces, gothic fashion","Heavy rim light, dark reds","Dramatic fog"],["#1a0f14","#d8c3c0","#c0263a","#0f0a0d"],4,["VRoid","Buy","Shader"],"Dark and dramatic, fits the night city."],
+[12,"Watercolor-textured anime","Tales of Arise","paint","thin",["Painted texture over cel shading","Soft illustrated feel","Warm natural palettes"],["#6d7b8f","#f1d3bd","#fff8ee","#c7d7c9"],2,["Buy","Artist","Shader"],"Lovely, but suited to fantasy more than neon rain."],
+[13,"Illustration-like cel","Granblue Fantasy: Relink","cel3","thin",["Looks like the official key art","Painterly highlights, soft gradients","Very high detail"],["#58608a","#f3d0bb","#fffaf2","#d8e4f2"],2,["Artist","Shader"],"Needs top-tier character art."]
+]],
+["Anime film and TV",[
+[14,"90s cyber-anime OVA","Ghost in the Shell (1995), Akira, Bubblegum Crisis","cel2","thin",["Hard cel shadows, airbrushed highlights","Film grain, slight color bleed","Mature 7.5-head proportions"],["#1c2a3a","#e7b9a2","#ffd9c2","#24323f"],5,["VRoid","Shader"],"The source of the cyberpunk anime look. Very strong fit, mostly shader and post-processing.",1],
+[15,"Hyper-graphic anime","Cyberpunk: Edgerunners, Promare","flat","thick",["Flat bold shapes, almost no gradients","Acid neon colors","Exaggerated silhouettes and poses"],["#2a0b3d","#ff2fa3","#f8f32b","#00e6e6"],5,["VRoid","Shader","Artist"],"Bold and instantly recognizable in a neon setting.",0],
+[16,"Modern TV anime","Most current anime series","cel2","thin",["Standard 2-tone shading plus a highlight","Clean thin lines","Balanced palette"],["#6b6f8e","#f3cdb9","#fff","#d7dbe8"],4,["VRoid","Shader"],"Clean and safe."],
+[17,"Luminous film anime","Makoto Shinkai films","soft","thin",["Simple cel characters","Hyper-detailed, glowing backgrounds","Lens flares, light shafts, rain sparkle"],["#3b4a7a","#f6d2c0","#fff4d6","#8fb6e8"],4,["VRoid","Shader"],"Rain and city lights are this style's signature."],
+[18,"Effects-heavy anime","Demon Slayer, Fate (ufotable)","cel2","thin",["Cel characters","Heavy compositing: glow, particles, depth blur","Spectacular special moves"],["#1d2240","#efc7b3","#9ad1ff","#0e1226"],4,["VRoid","Shader"],"Great for flashy specials like the power slam."],
+[19,"Mecha anime","Evangelion, Gundam","cel2","ink",["Hard-surface mechanical detail","Plugsuit-style bodysuits","Hatching in shadows"],["#2b1d3f","#7b2fbe","#4ade80","#16121f"],4,["VRoid","Buy","Shader"],"Suits the pilot-bodysuit alternate costumes."],
+[20,"Noir jazz anime","Cowboy Bebop","cel2","thin",["Muted, smoky palette","Strong shadows, noir framing","Cool, adult characters"],["#22252b","#d6b49c","#e8d9c4","#3a3f47"],4,["VRoid","Shader"],"Moody; uses neon sparingly."]
+]],
+["Ink and graphic",[
+[21,"Manga ink","Black-and-white manga pages","hatch","ink",["Black-and-white with screentone shadows","Color only on neon and effects","Speed lines on fast moves"],["#111","#fff","#ff2a6d","#f2f2f2"],4,["VRoid","Shader"],"Striking: grey city, glowing neon. Unusual for a platformer."],
+[22,"Comic print","Spider-Man: Into the Spider-Verse","halftone","ink",["Ben-Day dots and offset-print color misregistration","Stepped animation","Comic captions and onomatopoeia"],["#1b1f5e","#ff3355","#ffe23d","#2ec4ff"],4,["VRoid","Shader"],"Very stylish; a lot of shader work."],
+[23,"Hand-inked textures","Borderlands","cel2","ink",["Thick hand-drawn texture lines","Gritty cel shading","Comic-book grime"],["#3a2a1e","#d9a066","#f4e1b5","#7a5b3a"],3,["Buy","Artist","Shader"],"Gritty, but more wasteland than neon."],
+[24,"Graffiti cel","Jet Set Radio","flat","thick",["Bright flat colors, thick outlines","Graffiti and street culture","Funky, rebellious attitude"],["#2c1b4d","#ffd23f","#3bceac","#ee4266"],4,["VRoid","Shader"],"Street attitude; fits Rin especially."],
+[25,"Ligne claire comic","Moebius, French comics","flat","thin",["Clean even line art","Flat soft colors, no shading","Airy and dreamlike"],["#6a8eae","#f2d0a4","#fff5e1","#c7e1d4"],2,["Artist","Shader"],"Beautiful, but too gentle for neon noir."],
+[26,"Risograph duotone","Two-color print posters","duo","thin",["Only two inks, magenta and cyan, plus paper","Grainy, slightly misregistered","Strong graphic identity"],["#0078bf","#ff48b0","#fff","#f7efe5"],4,["VRoid","Shader"],"A bold, cheap-to-make look that fits neon."],
+[27,"Ink brush","Okami","paint","ink",["Calligraphic brush outlines","Paper texture","Ink-wash palette"],["#2b2b2b","#f2e8d5","#fff","#e8dcc2"],1,["Shader","Artist"],"Fantasy look; poor fit for a city."],
+[28,"Superflat pop","Takashi Murakami, pop art","flat","thick",["Flat candy colors","Graphic patterns","Playful, loud"],["#ff6f91","#ffc75f","#f9f871","#845ec2"],2,["VRoid","Shader"],"Fun, but loses the noir mood."]
+]],
+["Retro tech",[
+[29,"Authentic PS1","Late-90s PlayStation","pixel","none",["Low poly, wobbly textures, snapped vertices","Dithering, low resolution","Painted anime face textures"],["#2a2440","#d99b8a","#f2d0b8","#3d3560"],4,["Claude","Shader"],"A true homage, and here my code-built models are a strength, not a weakness."],
+[30,"PS2/Dreamcast anime","Early-2000s cel games","cel2","thick",["Mid-poly cel shading","Strong painted textures","Chunky outlines"],["#30355e","#f0b9a5","#fff","#7d86c4"],3,["Claude","VRoid","Shader"],"Nostalgic; a step above my current test model."],
+[31,"Late PS2 polish","Final Fantasy X-2 era","soft","none",["Smooth medium poly","Painted textures, soft lighting","No outlines"],["#4f4a6a","#e8c2ad","#fff0e4","#a6a2c2"],3,["Buy","Artist"],"Polished retro; needs good models."],
+[32,"Faceted low poly","Modern low-poly indie games","flat","none",["Flat-shaded facets","Crisp, geometric","Minimal textures"],["#264653","#e9c46a","#f4a261","#2a9d8f"],2,["Claude","Shader"],"Clean, but hard to make sexy anime heroines in it."],
+[33,"HD-2D","Octopath Traveler","pixel","none",["2D pixel sprites in a 3D world","Strong depth of field, bloom","Diorama feel"],["#2b2d42","#ffb5a7","#fde2e4","#8d99ae"],4,["Artist"],"Gorgeous neon dioramas; needs a sprite artist for every animation."],
+[34,"CRT/VHS layer","Retro post-processing","glitch","thin",["Scanlines, bloom, color bleed","Tape noise on transitions","Works over any style"],["#120d1f","#ff3fa4","#41f2ff","#1c1630"],5,["Shader"],"An add-on, not a full style. Pairs well with 14 or 41.",1],
+[35,"Voxel","Voxel games","pixel","none",["Everything built from cubes","Chunky, toy-like","Simple to build"],["#3d405b","#e07a5f","#f2cc8f","#81b29a"],1,["Claude"],"Wrong fit for anime heroines."]
+]],
+["Painterly",[
+[36,"Painted stylized real","Arcane","paint","thin",["Hand-painted textures with brush strokes","Stylized but grounded proportions","Rich, moody lighting"],["#1f2a38","#d9a88c","#ffcf9e","#253c4f"],4,["Artist","Shader"],"Stunning in a dark city, but needs serious art budget."],
+[37,"Watercolor","Watercolor games","paint","none",["Bleeding washes","Paper grain","Gentle, light"],["#9db4c0","#f6e0c8","#fff","#dfe7ec"],1,["Shader","Artist"],"Too soft for neon noir."],
+[38,"Gouache backgrounds","Studio Ghibli backgrounds","paint","thin",["Painted environments","Simple cel characters","Warm, nostalgic"],["#4c6a5a","#f3d6b3","#fff6e5","#a7c4a0"],2,["VRoid","Shader","Artist"],"Pastoral rather than urban."],
+[39,"Oil-paint noir","Painterly noir games","paint","none",["Thick brush texture","Deep shadows, rich color","Painting-like frames"],["#1a1414","#c98b6b","#e8c39e","#2b1d1a"],3,["Artist","Shader"],"Moody, heavy, slow to make."],
+[40,"Unlit hand-painted","Older MMO style","soft","none",["Lighting painted into the textures","No dynamic shading","Very stylized"],["#5b4a6e","#e7b89a","#fbe2c8","#87739c"],2,["Buy","Artist"],"Loses neon light reacting on characters."]
+]],
+["Cyberpunk-specific",[
+[41,"Neon noir cel","Our setting, pushed","rim","thin",["Near-black world","Characters lit only by colored neon rims","Deep blacks, wet highlights"],["#07070c","#f0c0b8","#ff2f8e","#00e5ff"],5,["VRoid","Shader"],"Pure mood. My top pick for the city.",1],
+[42,"Rain-wet chrome","Cyberpunk cities in modern games","chrome","thin",["Mirror-like puddles and reflections","Glossy PBR city, cel characters","Heavy rain particles"],["#0b1220","#9fb4d0","#e5f4ff","#18263a"],5,["VRoid","Shader"],"Reflections sell the rain. Costs performance."],
+[43,"Hologram glitch","Sci-fi interfaces","glitch","thin",["Hologram and scanline shaders","RGB split, glitch transitions","Translucent UI"],["#05121a","#29ffe5","#ff3cac","#0a1f2b"],4,["Shader"],"Good for UI, effects and enemies, not a full character style."],
+[44,"Synthwave","Outrun aesthetics","soft","thin",["Pink-purple sunsets, grid floors","Chrome text","80s nostalgia"],["#2b0f54","#ff6ec7","#ffd319","#140c2f"],3,["VRoid","Shader"],"Fun, but more 80s retro than rainy noir."],
+[45,"Techwear minimal","Ghostrunner, Mirror's Edge","flat","none",["Clean white and black with one accent","Sharp, modern fashion","High contrast"],["#0f0f10","#f2f2f2","#ff3b30","#d9d9d9"],3,["VRoid","Buy","Shader"],"Sleek; a bit cold for anime heroines."]
+]],
+["Stylized real and experiments",[
+[46,"Idealized real","Stellar Blade, Nikke","soft","none",["Realistic skin and materials","Anime-idealized faces and bodies","High-end PBR"],["#2a2228","#e9c0ab","#ffe3d3","#3b2f36"],4,["Artist"],"The most fan service-forward look in the references, and the most expensive by far."],
+[47,"Semi-real anime","Final Fantasy VII Remake","soft","none",["Realistic hair and cloth","Anime faces with real proportions","Cinematic"],["#1f2430","#e3b7a1","#fbd9c6","#394150"],4,["Artist"],"Matches your first reference set, but needs AAA-level models."],
+[48,"Collectible figure","Scale anime figures","soft","none",["Glossy, slightly plastic skin","Clean sculpted hair","Studio lighting"],["#3c2f4f","#f6c9b9","#fff","#c9b8dc"],3,["Buy","Artist","Shader"],"Looks like the statue references; less like a game."],
+[49,"Paper cutout","Layered paper games","flat","none",["Cardboard layers","Visible paper edges","Diorama feel"],["#6b4f3a","#e8c9a0","#fff2dc","#b08968"],1,["Shader","Artist"],"Poor fit."],
+[50,"Illustrated cut-ins","Visual novels, Persona","cel2","thin",["2D anime illustrations for story and specials","Any 3D style for gameplay","Splash art on character swap"],["#25203a","#f1c0b0","#fff","#ff4f9a"],4,["Artist"],"Adds high-quality anime art without high-quality 3D. Combine with any other pick."]
+]]
+];
+
+const shade = (k, p, o) => {
+  const [sh, base, li, bg] = p;
+  const at = "circle at 34% 30%";
+  const m = {
+    cel2:`radial-gradient(${at},${li} 0 9%,${base} 10% 56%,${sh} 57%)`,
+    cel3:`radial-gradient(${at},${li} 0 10%,${base} 11% 45%,color-mix(in srgb,${base},${sh}) 46% 64%,${sh} 65%)`,
+    soft:`radial-gradient(${at},${li},${base} 40%,${sh})`,
+    halftone:`radial-gradient(${at},${base} 0 52%,transparent 53%),radial-gradient(${sh} 32%,transparent 34%) 0 0/7px 7px,${base}`,
+    hatch:`radial-gradient(${at},${base} 0 50%,transparent 51%),repeating-linear-gradient(45deg,${sh} 0 2px,${base} 2px 6px)`,
+    flat:`${base}`,
+    ink:`radial-gradient(${at},${base} 0 55%,${sh} 56%)`,
+    paint:`radial-gradient(${at},${li},transparent 35%),radial-gradient(circle at 70% 75%,${sh},transparent 60%),repeating-radial-gradient(circle at 40% 40%,${base} 0 3px,color-mix(in srgb,${base},${li}) 3px 5px)`,
+    rim:`radial-gradient(circle at 60% 60%,${sh} 0 58%,${li} 66%,${sh} 72%)`,
+    pixel:`conic-gradient(from 45deg at 40% 40%,${li} 0 25%,${base} 25% 75%,${sh} 75%)`,
+    duo:`radial-gradient(${at},${li} 0 30%,transparent 31%),radial-gradient(${base} 35%,transparent 37%) 0 0/6px 6px,${sh}`,
+    chrome:`linear-gradient(160deg,${li},${base} 45%,${sh} 55%,${li} 80%,${base})`,
+    glitch:`radial-gradient(${at},${li} 0 9%,${base} 10% 56%,${sh} 57%)`
+  };
+  const lines = {none:"none",thin:"2px solid #1a1420",thick:"5px solid #120e18",ink:"4px solid #000"};
+  let extra = "";
+  if (k === "pixel") extra = "border-radius:22%;";
+  if (k === "glitch") extra = `box-shadow:-5px 0 0 ${li}80,5px 0 0 ${base}80;`;
+  if (k === "rim") extra = `box-shadow:-6px -4px 14px ${li}a0;`;
+  return `background:${m[k]};border:${lines[o]};${extra}`;
+};
+
+const ROUTES = ["Shader","VRoid","Buy","Artist","Claude"];
+let picks = new Set();
+try { picks = new Set(JSON.parse(localStorage.getItem("style-picks") || "[]")); } catch (e) {}
+const routeOn = new Set();
+let recOnly = false;
+let hideArt = true;
+const artistOnly = s => !s[8].some(r => ["VRoid","Buy","Claude"].includes(r)) && s[8].includes("Artist");
+
+const el = id => document.getElementById(id);
+el("routes").innerHTML = ROUTES.map(r => `<button data-r="${r}" aria-pressed="false">${r}</button>`).join("");
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function card(s) {
+  const [n, name, refs, sh, ol, traits, pal, fit, routes, note, rec] = s;
+  const bg = `background:radial-gradient(circle at 50% 120%,${pal[3]},color-mix(in srgb,${pal[3]},#000 35%))`;
+  return `<article class="c${picks.has(n) ? " on" : ""}" data-n="${n}">
+<div class="sw" style="${bg}"><span class="num">${n}</span>
+<button class="pick" data-p="${n}" aria-pressed="${picks.has(n)}" aria-label="Pick ${esc(name)}">${picks.has(n) ? "★" : "☆"}</button>
+<div class="ball" style="${shade(sh, pal, ol)}"></div></div>
+<div class="pal">${pal.map(c => `<i style="background:${c}"></i>`).join("")}</div>
+<div class="body"><h3>${esc(name)}</h3><div class="refs">${esc(refs)}</div>
+<ul class="tr">${traits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+<p class="note">${esc(note)}</p>
+<div class="meta"><span class="fit" title="Fit for the neon city">${[1,2,3,4,5].map(i => `<i class="${i <= fit ? "f" : ""}"></i>`).join("")}&nbsp;fit ${fit}</span>
+${rec ? '<span class="tag rec">My pick</span>' : ""}${artistOnly(s) ? '<span class="tag">Needs an artist</span>' : ""}${routes.map(r => `<span class="tag">${r}</span>`).join("")}</div></div></article>`;
+}
+
+function render() {
+  const min = +el("fitmin").value;
+  let html = "", shown = 0;
+  for (const [fam, list] of S) {
+    const vis = list.filter(s => s[7] >= min && (!recOnly || s[10]) && (!hideArt || !artistOnly(s)) && (!routeOn.size || s[8].some(r => routeOn.has(r))));
+    if (!vis.length) continue;
+    shown += vis.length;
+    html += `<h2 class="fam">${esc(fam)}</h2>` + vis.map(card).join("");
+  }
+  el("grid").innerHTML = html;
+  el("none").hidden = shown > 0;
+  el("count").textContent = picks.size;
+}
+
+const save = () => { try { localStorage.setItem("style-picks", JSON.stringify([...picks])); } catch (e) {} };
+const all = S.flatMap(f => f[1]);
+
+el("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]");
+  if (!b) return;
+  const n = +b.dataset.p;
+  picks.has(n) ? picks.delete(n) : picks.add(n);
+  save(); render();
+  document.querySelector(`[data-p="${n}"]`)?.focus();
+});
+el("routes").addEventListener("click", e => {
+  const b = e.target.closest("[data-r]");
+  if (!b) return;
+  const r = b.dataset.r;
+  routeOn.has(r) ? routeOn.delete(r) : routeOn.add(r);
+  b.setAttribute("aria-pressed", routeOn.has(r));
+  render();
+});
+el("fitmin").addEventListener("change", render);
+el("noart").addEventListener("click", e => {
+  hideArt = !hideArt;
+  e.currentTarget.setAttribute("aria-pressed", hideArt);
+  render();
+});
+el("onlyrec").addEventListener("click", e => {
+  recOnly = !recOnly;
+  e.currentTarget.setAttribute("aria-pressed", recOnly);
+  render();
+});
+el("clear").addEventListener("click", () => { picks.clear(); save(); render(); });
+el("copy").addEventListener("click", async () => {
+  const txt = [...picks].sort((a, b) => a - b).map(n => { const s = all.find(x => x[0] === n); return `${n}. ${s[1]} (${s[2]})`; }).join("\n") || "No picks yet";
+  try { await navigator.clipboard.writeText(txt); el("copy").textContent = "Copied"; }
+  catch (err) { el("copy").textContent = "Copy failed"; }
+  setTimeout(() => el("copy").textContent = "Copy picks", 1500);
+});
+render();
+}
+</script>
+</body>
+</html>

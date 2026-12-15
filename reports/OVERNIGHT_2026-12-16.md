@@ -106,3 +106,10 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Sheet reports/assets/suite_night1_round3_5a88923d/sheet.png. Round 4 queued: neon sign, bin, dumpster, AC unit,
   building section, punk biker mob, turret.
 - 05:10 In-game frame with fully local round-3 props (crate, barrier, lamp, robot dog) + heroine + motorbike: reports/look_test/props_round3.png. Vending machine placed inside a wall (placement to fix). Round 4 running.
+- 05:25 HOURLY. Round 4 (same settings as round 3): neon sign, bin, dumpster, AC unit, building section all
+  valid and recognisable, ~266 s each fully local (partial sheet
+  reports/assets/suite_night1_round4_73ee0fc4/partial.png). Gaps: neon sign loses its glow (flat colour has no
+  emission yet), building concept small in a square frame (use a tall frame for tall assets). Biker mob and
+  turret still generating. 19 local assets tested tonight across props/mobs/vehicles/environment.
+  Strict scores (cap +10 over owner-seen): concept 40, turnaround 0, shape 35, proportions 20, texture 26,
+  rig 18, motion 18, in-game 25.

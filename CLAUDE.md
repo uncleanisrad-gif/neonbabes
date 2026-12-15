@@ -34,8 +34,10 @@ docs/history as evidence, not current execution requests.
 - tools/local_ai is the researched experimental MFLUX/Hunyuan/SF3D toolkit.
   Read its RESEARCH.md and SETUP.md as supporting material. Its generic game
   creation suggestions are superseded by this project's existing implementation.
-- Use procedural modeling for suitable props and reusable rigged anime templates
-  for heroines. VRoid Studio has no verified headless authoring API in this research.
+- Use procedural modeling for suitable props. **Owner decision (2026-12-15): the heroines
+  are original designs** made by `tools/characters/make_heroine.py` (local image →
+  image-to-3D → scripted auto-rig/animation); see docs/CHARACTER_PIPELINE.md. The owner
+  has authorized this character work.
 - Preserve UVs/skin/animation; topology-changing operations need appropriate
   texture rebaking or skin transfer. The static local-AI processor rejects rigs.
 - Separate a technical pass from visual approval. Placeholder fallback and failed

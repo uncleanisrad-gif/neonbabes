@@ -92,8 +92,15 @@ def set_loc(pb, up, frame):
     pb.keyframe_insert("location", frame=frame)
 
 
-# T-pose arms down to the sides (about the forward axis).
-ARMS_DOWN = {"L": rot(Y, 72), "R": rot(Y, -72)}
+# Arms down to the sides (about the forward axis). The rest pose may be a T-pose
+# (arms level) or an A-pose (arms already lowered), so measure the rest droop.
+def _droop(pb):
+    d = arm.matrix_world.to_3x3() @ (pb.bone.tail_local - pb.bone.head_local)
+    return math.degrees(math.atan2(-d.z, abs(d.x))) if abs(d.x) > 1e-6 else 90.0
+
+
+ARMS_DOWN = {"L": rot(Y, 72 - _droop(B["upperarmL"])), "R": rot(Y, -(72 - _droop(B["upperarmR"])))}
+print("rest arm droop (deg):", round(_droop(B["upperarmL"]), 1), round(_droop(B["upperarmR"]), 1))
 
 
 def pose(frame, legs=(0, 0), knees=(0, 0), arms=(0, 0), elbows=(0, 0), lean=0, bob=0, twist=0, head=0):

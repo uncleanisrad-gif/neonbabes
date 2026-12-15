@@ -72,11 +72,20 @@ The last command starts the game. Connect your controller first.
 Nothing to install. Pair an Xbox or PlayStation controller in **System Settings → Bluetooth**
 (hold the pair button until the light flashes), or plug it in with USB.
 
-## 7. Later, NOT now: local AI generation (experimental)
+## 7. Local AI for the original heroines
 
-Only after we choose to benchmark it. These downloads are tens of gigabytes and the Mac ports are unverified.
+Needed for `tools/characters/make_heroine.py`. The downloads are tens of gigabytes and the Mac ports are
+experimental, so Claude does this part with you and records what happens.
 
-- MFLUX (image generation) and the Hunyuan3D Mac port: set up by `tools/local_ai/scripts/setup_mac.sh images|hunyuan`.
+```bash
+cd tools/local_ai
+bash scripts/setup_mac.sh base
+bash scripts/setup_mac.sh images
+bash scripts/setup_mac.sh hunyuan
+cd ../..
+python3 tools/characters/make_heroine.py mei --allow-downloads
+```
+
 - Ollama, only if you want Claude replaced by a fully offline local model (that model would not be Claude).
 
 Have about **100 GB free disk** before step 7. Steps 1–6 need about 10 GB.

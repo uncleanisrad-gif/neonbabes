@@ -1,0 +1,32 @@
+{
+  "_note": "Original designs from docs/DESIGN.md. Prompts ask for a clean A-pose so the auto-rigger can find the limbs. Thin weapons/chains are left off the body on purpose: they will be separate props.",
+  "common_prompt": "Full-body character reference of one adult anime woman, front view, standing straight in an A-pose with both arms held 35 degrees away from her body and not touching it, open hands, legs apart, both feet visible, polished cel-shaded 3D game character in the style of a modern anime action game, clean readable shapes, plain white background, flat even lighting, no shadow, no text, no watermark, nothing else in frame.",
+  "heroines": [
+    {
+      "id": "mei",
+      "seed": 101,
+      "prompt": "Mei, a confident brawler. Long dark hair in a low tied ponytail, red-brown eyes. Cream cropped tank top with charcoal suspenders, short charcoal pleated skirt, black thigh-high socks, chunky crimson combat boots. One oversized crimson and steel mechanical gauntlet on her right forearm. Colour palette cream, charcoal, crimson."
+    },
+    {
+      "id": "aiko",
+      "seed": 202,
+      "prompt": "Aiko, a cool duelist. Silver-lavender asymmetric bob haircut, violet eyes. Fitted dark violet bodysuit with gold armour plates on her left shoulder and left arm, black thigh-high boots with gold trim. Colour palette violet, gold, black."
+    },
+    {
+      "id": "rin",
+      "seed": 303,
+      "prompt": "Rin, an energetic street racer. Long bright pink hair under a white baseball cap. White cropped off-shoulder top, blue denim hot pants, white high-heel boots with small jet nozzles at the heels. Colour palette hot pink, denim blue, white."
+    }
+  ],
+  "defaults": {
+    "height_m": 1.65,
+    "triangle_budget": 40000,
+    "texture_size": 1024,
+    "image_width": 512,
+    "image_height": 768,
+    "shape_preset": "mini-turbo",
+    "paint_preset": "2.0-turbo",
+    "attempts": 3,
+    "max_seconds": 1200
+  }
+}

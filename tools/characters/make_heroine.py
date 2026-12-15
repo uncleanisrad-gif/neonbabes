@@ -60,20 +60,23 @@ def ai_config():
     return config
 
 
-def plan(h, d, seed, work, from_mesh):
+def plan(h, d, seed, work, from_mesh, from_image=None):
     """The commands for one attempt, as (name, argv, cwd) triples."""
     cfg = ai_config()
     image, shape, textured = work / "concept.png", work / "shape.glb", work / "textured.glb"
     rigged, animated = work / "rigged.glb", work / "heroine.glb"
     steps = []
+    if from_image:  # an approved concept image replaces the image stage
+        image = Path(from_image).resolve()
     if not from_mesh:
         hy_py = AI / cfg["hunyuan_python"]
         hy_dir = AI / cfg["hunyuan_dir"]
-        steps += [
+        steps += [] if from_image else [
             ("image", [AI / cfg["image_executable"], "--model", cfg["image_model"],
                        "--prompt", f'{d["common_prompt"]} {h["prompt"]}', "--seed", seed, "--steps", "9",
                        "--width", d["image_width"], "--height", d["image_height"], "--output", image,
-                       *cfg.get("image_extra_args", [])], AI),
+                       *cfg.get("image_extra_args", [])], AI)]
+        steps += [
             ("shape", [hy_py, "main.py", "--seed", seed, "shape", "--image", image,
                        "--shape-preset", d["shape_preset"], "--output", shape], hy_dir),
             ("paint", [hy_py, "main.py", "--seed", seed, "paint", "--image", image, "--mesh", shape,
@@ -106,7 +109,7 @@ def make(h, d, run_dir, args):
     if not args.allow_downloads:
         env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     result = {"id": h["id"], "status": "failed", "attempts": [], "art_quality": "not_evaluated"}
-    attempts = 1 if args.from_mesh else d["attempts"]
+    attempts = 1 if args.from_mesh else d["attempts"]  # with --from-image, retries vary the 3D seed only
     for n in range(attempts):
         seed = h["seed"] + n
         work = out / f"attempt_{n + 1}_seed_{seed}"
@@ -114,7 +117,7 @@ def make(h, d, run_dir, args):
         stages, record = [], {"seed": seed, "dir": str(work)}
         result["attempts"].append(record)
         try:
-            for name, argv, cwd in plan(h, d, seed, work, args.from_mesh):
+            for name, argv, cwd in plan(h, d, seed, work, args.from_mesh, args.from_image):
                 if args.dry_run:
                     print(f"[{h['id']} {name}] (cd {cwd}) " + " ".join(map(str, argv)))
                     continue
@@ -155,6 +158,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("heroine", help="mei, aiko, rin or all")
     p.add_argument("--from-mesh", help="use this static GLB instead of the AI stages")
+    p.add_argument("--from-image", help="use this approved concept image instead of the image stage")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--promote", action="store_true", help="copy a passing result into assets/characters/")
     p.add_argument("--allow-downloads", action="store_true", help="first run only: let models download")

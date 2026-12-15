@@ -1,0 +1,30 @@
+{
+  "_note": "Environment round 1 (owner, 2026-12-15): background paintings for the game's city, from the owner's environment references (shared in chat, not stored): a late-80s sci-fi noir megacity at night, deep teal and navy darkness, warm pinpoint windows, cyan/magenta neon, haze, steam and searchlight beams, rain-wet streets, giant video billboards, flying cars, overhead cables, brutalist megastructures and a pyramid-like tower, plus a biomechanical tunnel interior. Painted in the chosen character aesthetic (1990s OVA painting + crisp key art). Original city: no real brands, signs or vehicles copied. These guide the 3D look-test street; the first ones are framed like the game's corridor camera.",
+  "seed": 101,
+  "image_width": 768,
+  "image_height": 512,
+  "common_prompt": "",
+  "style_line": "Art style: hand-painted 1990s anime OVA background painting with modern key-visual crispness, clean shapes, hard-edged shadows, airbrushed glows and haze, rich deep colours, cinematic composition, no people, no text, no readable letters, no logos, no watermark.",
+  "concepts": [
+    {"id": "01_corridor_street", "title": "Corridor street (game camera)",
+     "prompt": "View down a narrow rain-soaked city street at night from just behind and above head height, the street running straight away from the viewer into fog, tall dark buildings close on both sides with glowing shop fronts and vertical neon signs in cyan and magenta, puddles reflecting the lights, steam rising from vents, a striped hazard barrier and street machinery on the pavement, cables strung overhead."},
+    {"id": "02_billboard_street", "title": "Street under a giant billboard",
+     "prompt": "Wet neon street at night looking up at a huge glowing video billboard covering a skyscraper wall, showing the face of a woman in warm light behind a grid of tiny bulbs, deep teal haze, small warm windows, a flying car with bright headlights crossing the sky."},
+    {"id": "03_megastructure", "title": "Megastructure skyline",
+     "prompt": "Vast night skyline of a dark megacity seen from a high balcony, thousands of tiny warm windows, a colossal stepped pyramid tower in the distance with a searchlight beam rising into the clouds, smoke stacks with flames, fog layers between the towers, deep navy and teal palette."},
+    {"id": "04_looking_up", "title": "Looking up into the canyon",
+     "prompt": "Looking straight up between towering brutalist buildings at night, overhanging structures and walkways, tangled overhead cables, a flying car with glowing lights passing through blue haze, vertical neon signs, rain falling toward the viewer."},
+    {"id": "05_rooftops", "title": "Rooftop jumps",
+     "prompt": "Rain-soaked rooftops at night with gaps between buildings, air conditioning units, water tanks, antennas and billboards with glowing frames, a searchlight sweeping through haze, the dense neon city below and far away."},
+    {"id": "06_market", "title": "Night market alley",
+     "prompt": "Crowded narrow night market alley without people, food stall canopies, hanging paper lanterns and tube lights, dripping awnings, steam from cooking pots, neon kanji-like shapes that are not real letters, wet cobbles reflecting magenta and amber light."},
+    {"id": "07_rail_line", "title": "Elevated rail line",
+     "prompt": "An elevated train line on steel girders running across the frame between skyscrapers at night, side view, a long lit train passing, neon signs and billboards behind, fog and rain, warm and teal light."},
+    {"id": "08_maintenance_tunnel", "title": "Maintenance tunnel",
+     "prompt": "Underground maintenance tunnel running straight away from the viewer, ribbed walls of thick pipes and cables, flickering industrial lights, wet grated floor, steam leaks, warning stripes, teal and amber light, dark and claustrophobic."},
+    {"id": "09_biomech_tunnel", "title": "Biomechanical tunnel",
+     "prompt": "Strange biomechanical tunnel interior, ribbed organic-mechanical walls like a giant skeleton made of pipes, glossy dark blue-black surfaces, dim cold light from above, mist on the floor, eerie and vast."},
+    {"id": "10_plaza", "title": "Corporate plaza",
+     "prompt": "Wide empty corporate plaza at night at the foot of a giant dark tower, wet stone paving reflecting neon, holographic advertising columns, searchlights crossing in the haze, distant flying traffic, cold teal light and warm accents."}
+  ]
+}

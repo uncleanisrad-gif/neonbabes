@@ -9,6 +9,7 @@ concept can go straight into image-to-3D. Runs serially (one GPU job at a time),
 concepts.json (prompts, seeds, seconds, hashes, failures) and contact_sheet.png.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -54,6 +55,7 @@ def main():
     data = json.loads((HERE / "heroines.json").read_text())
     # A round may set its own style line; heroines.json's stays the default.
     d = {**data["defaults"], "common_prompt": spec.get("common_prompt", data["common_prompt"])}
+    d.update({k: spec[k] for k in ("image_width", "image_height") if k in spec})  # e.g. landscape backgrounds
     cfg = mh.ai_config()
     eng = engine(cfg, args.engine)
     concepts = [c for c in spec["concepts"] if not args.only or c["id"] in args.only]
@@ -64,12 +66,20 @@ def main():
     env = dict(os.environ, HF_HUB_DISABLE_TELEMETRY="1")
     if not args.allow_downloads:
         env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    # One GPU job at a time: wait for any other render holding the lock.
+    lock_path = mh.AI / "runs/gpu.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock = open(lock_path, "w")
+    waited = time.monotonic()
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    print(f"GPU lock acquired after {time.monotonic() - waited:.0f} s", flush=True)
     results, started = [], time.monotonic()
     for c in concepts:
         seed = c.get("seed", spec.get("seed", 101))
         png = out / f"{c['id']}.png"
         # Style studies keep one character and vary only the style: "style" + spec "character".
-        text = " ".join(t for t in (c.get("style"), spec.get("character"), c.get("prompt")) if t)
+        style = c.get("style") or spec.get("style_line")  # per-entry style, else one style for the round
+        text = " ".join(t for t in (style, spec.get("character"), c.get("prompt")) if t)
         argv = list(map(str, image_argv(eng, d, text, seed, png, spec.get("negative_prompt"))))
         t = time.monotonic()
         try:

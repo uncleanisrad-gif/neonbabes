@@ -3,11 +3,14 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-COLS, W, H, LABEL = 5, 256, 384, 34
+COLS, W, H, LABEL = 5, 256, 384, 34  # H is recomputed from the first image
 
 
 def main():
+    global W, H
     out, items = sys.argv[1], [a.split("|", 1) for a in sys.argv[2:]]
+    with Image.open(items[0][0]) as first:  # cells follow the images' aspect (portrait or landscape)
+        H = round(W * first.height / first.width)
     rows = (len(items) + COLS - 1) // COLS
     sheet = Image.new("RGB", (COLS * W, rows * (H + LABEL)), "white")
     draw = ImageDraw.Draw(sheet)

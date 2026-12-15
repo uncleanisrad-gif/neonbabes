@@ -133,6 +133,10 @@ S = lambda t, ph=0.0: math.sin(2 * math.pi * (t + ph))
 action("idle", 60, lambda f, t: pose(f, arms=(4 * S(t), 4 * S(t)), elbows=(-8, -8), lean=1.5 * S(t), bob=0.008 * S(t), head=-1.5 * S(t)))
 action("run", 18, lambda f, t: pose(f, legs=(-38 * S(t), 38 * S(t)), knees=(35 + 35 * S(t, 0.25), 35 - 35 * S(t, 0.25)),
                                      arms=(35 * S(t), -35 * S(t)), elbows=(-70, -70), lean=-12, bob=0.035 * abs(S(t)) - 0.02))
+# Walk (look test, 2026-12-15): a relaxed 1.2 s stride with a little hip sway. Not used by gameplay yet.
+action("walk", 36, lambda f, t: pose(f, legs=(-22 * S(t), 22 * S(t)), knees=(12 + 14 * S(t, 0.25), 12 - 14 * S(t, 0.25)),
+                                      arms=(16 * S(t), -16 * S(t)), elbows=(-14, -14), lean=-2, twist=5 * S(t),
+                                      bob=0.012 * abs(S(t)) - 0.006, head=1.0 * S(t, 0.5)))
 action("jump", 6, lambda f, t: pose(f, legs=(-30, -10), knees=(60, 40), arms=(-60, -60), elbows=(-40, -40), lean=-6))
 action("fall", 6, lambda f, t: pose(f, legs=(-15, 10), knees=(30, 20), arms=(-100, -100), elbows=(-20, -20), lean=4))
 action("spin", 14, lambda f, t: pose(f, legs=(-10, 10), knees=(20, 20), arms=(-20, -20), elbows=(-10, -10), twist=360 * t))

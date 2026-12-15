@@ -37,9 +37,9 @@ gh auth login
 
 Don't install Godot through Homebrew: it would give you a newer version than the project is pinned to.
 
-## 5. Blender 4.5 LTS (the asset pipeline runs it in the background)
+## 5. Blender 5.3.1 (the asset pipeline runs it in the background)
 
-1. Download **Blender 4.5 LTS, macOS Apple Silicon** from https://www.blender.org/download/lts/4-5/
+1. Download **Blender 5.3.1, macOS Apple Silicon** from https://www.blender.org/download/ (the character pipeline was tested on 5.3.1; ChatGPT's revision on 4.5.0)
 2. Drag **Blender.app** into **Applications** and open it once.
 
 You never have to use Blender yourself; the scripts drive it.

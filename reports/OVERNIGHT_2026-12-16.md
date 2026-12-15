@@ -81,3 +81,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Result: 7,679 tris, recognisable bike (wheels, exhaust, stand), 84 s, valid prop
   (reports/assets/hunyuan_motorbike/b8.png). Minor blue fringes at bake seams. Rule: collapse for simple/organic,
   planar+collapse for boxy hard-surface, retopo+bake for intricate hard-surface.
+- 03:20 First in-game frame with generated heroine + car + motorbike together (look_test --prop=..., reports/look_test/props_street.png). Godot tests pass.

@@ -10,6 +10,8 @@ extends Node3D
 ## Walk:     godot --path . --write-movie /abs/out.avi --fixed-fps 30 --quit-after 300 scenes/look_test.tscn \
 ##             -- --walk [--heroine=res://path/heroine.glb]
 ##           (needs a real window/GPU, not --headless)
+## Props:    add --prop=res://path.glb@x,z,yaw_degrees (repeatable) to place generated static assets on the
+##           street for review, toon-shaded like the heroine.
 
 const HEROINE := "res://assets/characters/heroine_base.glb"
 const BILLBOARD_IMAGE := "res://assets/environment/look_test/billboard_face.png"
@@ -30,6 +32,7 @@ var _cam: Camera3D
 var _t := 0.0
 var _shot := ""  # camera-only fly-throughs: dolly, crane, skim
 var _no_heroine := false
+var _props: Array[String] = []
 
 
 func _ready() -> void:
@@ -46,6 +49,8 @@ func _ready() -> void:
 			_shot = arg.trim_prefix("--shot=")
 		elif arg == "--no-heroine":
 			_no_heroine = true
+		elif arg.begins_with("--prop="):
+			_props.append(arg.trim_prefix("--prop="))
 	_environment()
 	_street()
 	CityDressing.build(self, 2.0, -STREET_LENGTH)
@@ -58,6 +63,8 @@ func _ready() -> void:
 	_billboard(Vector3(-11.0, 19.0, -44.0))
 	for i in 3:
 		_car(i)
+	for spec in _props:
+		_prop(spec)
 	if not _no_heroine:
 		_heroine()
 	_camera_and_film()
@@ -81,6 +88,20 @@ func _process(delta: float) -> void:
 			img.save_png(_capture_path)
 			print("look_test: saved ", _capture_path, " ", img.get_size())
 			get_tree().quit()
+
+
+func _prop(spec: String) -> void:
+	var parts := spec.split("@")
+	var scene := load(parts[0]) as PackedScene
+	if scene == null:
+		push_error("look_test: cannot load prop " + parts[0])
+		return
+	var node := scene.instantiate() as Node3D
+	var nums := (parts[1] if parts.size() > 1 else "0,-6,0").split(",")
+	node.position = Vector3(float(nums[0]), 0.0, float(nums[1]))
+	node.rotation_degrees.y = float(nums[2]) if nums.size() > 2 else 0.0
+	add_child(node)
+	ToonMaterials.apply(node, 0.004, 0.35, 0.6, 0.4)
 
 
 # ---------------------------------------------------------------- atmosphere

@@ -1,0 +1,71 @@
+"""Make a game-ready static asset from an external (e.g. online image-to-3D) GLB.
+
+blender -b --python tools/blender/run_script.py -- tools/blender/prep_static.py in.glb out.glb report.json \
+    --tris N (--longest M | --height M) [--tex 1024]
+
+Joins meshes, collapse-decimates to the triangle budget (keeps UVs, so no texture rebake), scales to the
+real-world size, puts the origin at the base centre (floor at z=0), downsizes textures to --tex pixels and
+exports a GLB. Writes a JSON report (input/output triangles, size, textures, seconds).
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+src, out, rep_path = Path(argv[0]), Path(argv[1]), Path(argv[2])
+opt = {"--tris": 6000, "--longest": 0.0, "--height": 0.0, "--tex": 1024}
+for i, a in enumerate(argv):
+    if a in opt:
+        opt[a] = type(opt[a])(argv[i + 1])
+t0 = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=str(src))
+meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+for o in bpy.data.objects:
+    o.select_set(o in meshes)
+bpy.context.view_layer.objects.active = meshes[0]
+if len(meshes) > 1:
+    bpy.ops.object.join()
+obj = bpy.context.view_layer.objects.active
+bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+tris0 = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+tri = obj.modifiers.new("tri", "TRIANGULATE")  # count what the exporter will write
+bpy.ops.object.modifier_apply(modifier="tri")
+for _ in range(4):  # collapse can land a little over the target: repeat until inside the budget
+    n = len(obj.data.polygons)
+    if n <= opt["--tris"]:
+        break
+    m = obj.modifiers.new("dec", "DECIMATE")
+    m.ratio = opt["--tris"] * 0.98 / n
+    bpy.ops.object.modifier_apply(modifier="dec")
+    tri = obj.modifiers.new("tri", "TRIANGULATE")
+    bpy.ops.object.modifier_apply(modifier="tri")
+co = [v.co for v in obj.data.vertices]
+lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
+hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
+size = hi - lo
+s = opt["--height"] / size.z if opt["--height"] else (opt["--longest"] / max(size) if opt["--longest"] else 1.0)
+off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+for v in obj.data.vertices:
+    v.co = (v.co - off) * s
+obj.data.update()
+tex = []
+for img in bpy.data.images:
+    w, h = img.size
+    if max(w, h) > opt["--tex"]:
+        k = opt["--tex"] / max(w, h)
+        img.scale(round(w * k), round(h * k))
+        img.pack()
+    tex.append([img.name, *img.size])
+bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=False)
+rep = {"input": str(src), "output": str(out), "triangles_in": tris0,
+       "triangles": sum(len(p.vertices) - 2 for p in obj.data.polygons),
+       "size_m": [round(x * s, 3) for x in size], "scale": round(s, 4), "textures": tex,
+       "seconds": round(time.time() - t0, 1)}
+rep_path.write_text(json.dumps(rep, indent=1))
+print("prep_static:", json.dumps(rep))

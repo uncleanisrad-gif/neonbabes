@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prompt -> 2D concept -> 3D asset -> validated GLB, for many asset types, timed per stage.
 
-python3 tools/assets/asset_suite.py tools/assets/suites/<suite>.json [--only id1,id2]
+python3 tools/assets/asset_suite.py tools/assets/suites/<suite>.json [--only id1,id2] [--concepts-only]
 
 Suite: {"name", "image": {"engine": "zimage-base", "steps": 30, "guidance": 4.0, "quantize": 8,
          "negative_prompt": "...", "loras": [[path, scale]]},
@@ -63,7 +63,8 @@ def blender(script, *args, log):
 def main():
     spec = json.loads(Path(sys.argv[1]).read_text())
     only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
-    out = ROOT / f"reports/assets/suite_{spec['name']}_{uuid.uuid4().hex[:8]}"
+    concepts_only = "--concepts-only" in sys.argv  # concept images only (e.g. to feed an online 3D service)
+    out = ROOT / f"reports/assets/suite_{spec['name']}{'_concepts' if concepts_only else ''}_{uuid.uuid4().hex[:8]}"
     out.mkdir(parents=True)
     img, shp = spec["image"], spec.get("shape", {})
     hy_env = dict(os.environ, HY3DGEN_MODELS=str(AI / "models/hy3dgen"), HF_HUB_OFFLINE="1",
@@ -103,6 +104,12 @@ def main():
                 r["error"] = "concept failed"
                 results.append(r)
                 continue
+        if concepts_only:
+            r["ok"] = True
+            results.append(r)
+            (out / "results.json").write_text(json.dumps({"spec": spec, "results": results}, indent=1))
+            print(f"[{a['id']}] concept {r['seconds'].get('concept')} s", flush=True)
+            continue
         # 2. cut-out
         rgba = d / "concept_rgba.png"
         rc, r["seconds"]["cutout"] = run([HY / ".venv/bin/python", ROOT / "tools/characters/rembg_cut.py", concept, rgba],

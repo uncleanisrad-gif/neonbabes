@@ -90,6 +90,19 @@ and side-on 2.5D sections, made by switching the camera offset per section.
 4. A finished vertical-slice level: themed art, sound, music, menus.
 5. More levels, a hub or level select, bosses, saving.
 
+## Art direction (picked from the contact sheet)
+
+**"90s cyber-anime OVA, rebuilt as a modern urban action game."**
+
+| Pick | What we take from it |
+|---|---|
+| 2: Urban action anime | Crisp cel shading, thick colored outlines, street fashion, punchy accent colors |
+| 7: Dark sci-fi gacha | Metallic gear and armor on cel characters, strong rim light, dark palettes |
+| 14: 90s cyber-anime OVA | Mature proportions, hard shadows with airbrushed highlights, film grain and color bleed |
+| 19: Mecha anime | Hard-surface gear (Mei's gauntlet), pilot bodysuits as alternate outfits |
+| 31: Late-PS2 polish | Medium-poly, smooth, well-textured models. (Open question: its soft, outline-free shading conflicts with picks 2 and 14.) |
+| 34: CRT/VHS layer | Optional filter, plus VHS-style menus and screen transitions |
+
 ## World (first direction, from the environment references)
 
 A rain-soaked neon megacity at night. The mood comes from late-80s and 90s sci-fi noir,

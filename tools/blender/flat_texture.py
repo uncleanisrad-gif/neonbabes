@@ -28,11 +28,11 @@ from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]  # direct or via run_script.py
 src, concept, out, report_path = map(Path, argv[:4])
-opt = {"--tris": 50000, "--colors": 8}
+opt = {"--tris": 50000, "--colors": 8, "--height": 0.0, "--longest": 0.0}
 face_texture = "--face-texture" in argv
 for i, a in enumerate(argv):
     if a in opt:
-        opt[a] = int(argv[i + 1])
+        opt[a] = float(argv[i + 1]) if a in ("--height", "--longest") else int(argv[i + 1])
 rep = {"input": str(src), "concept": str(concept)}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -235,6 +235,21 @@ if face_texture:
             p.material_index = face_idx
             n_face += 1
     rep["face_texture_faces"] = n_face
+
+# real-world scale (--height or --longest metres), origin at the base centre
+co = np.array([v.co for v in me.vertices])
+lo, hi = co.min(0), co.max(0)
+scale = 1.0
+if opt["--height"] > 0:
+    scale = opt["--height"] / (hi[2] - lo[2])
+elif opt["--longest"] > 0:
+    scale = opt["--longest"] / (hi - lo).max()
+off = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
+for v in me.vertices:
+    v.co = tuple((np.array(v.co) - off) * scale)
+me.update()
+rep["scale"] = round(float(scale), 4)
+rep["size_m"] = [round(float(x), 3) for x in (hi - lo) * scale]
 
 rep["palette"] = [{"name": names[j], "rgb": [round(float(c), 3) for c in cent_rgb[j]],
                    "faces": int((labels == j).sum())} for j in used]

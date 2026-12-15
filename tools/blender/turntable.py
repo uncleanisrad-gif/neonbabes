@@ -38,7 +38,8 @@ for o in meshes:
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 height = max(hi.z - lo.z, 1e-3)
-s = 1.7 / height
+horiz = max((hi.x - lo.x) ** 2 + (hi.y - lo.y) ** 2, 1e-6) ** 0.5  # widest extent while spinning
+s = min(1.7 / height, 1.55 / horiz)  # frame is 1.65 m wide at 4.6 m: wide props (cars) fit too
 pivot.scale = (s, s, s)
 pivot.location = (-(lo.x + hi.x) / 2 * s, -(lo.y + hi.y) / 2 * s, -lo.z * s)
 print(f"turntable: {src.name} bounds {tuple(round(v, 3) for v in (hi - lo))} m")

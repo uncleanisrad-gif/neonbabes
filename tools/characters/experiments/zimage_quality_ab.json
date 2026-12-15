@@ -1,0 +1,91 @@
+{
+ "name": "zimage_quality",
+ "prompt": "Art style: modern anime key visual with 1990s OVA airbrushed gradients on skin and gloss on leather, crisp lineart, mature sultry face, hourglass figure. Full-body view of one adult woman in her early thirties, front view, standing straight in an A-pose with both arms held away from her body, legs apart, both feet visible, plain light grey background, no text, no watermark, nothing else in frame. She has long dark hair with a fringe swept over one eye, red eyes, red lips and a confident expression. Black satin corset top with a plunging neckline and gold trim, high-waisted black leather skirt with a thigh-high slit, black thigh-high stockings, black heeled boots, and a large black and gold mechanical gauntlet on her right forearm.",
+ "negative_prompt": "generic look, plastic doll skin, childlike face, low detail, blurry, deformed hands, extra fingers, extra limbs, text, watermark, logo",
+ "seed": 101,
+ "variants": [
+  {
+   "engine": "zimage-base",
+   "width": 512,
+   "height": 768,
+   "steps": 30,
+   "guidance": 4.0,
+   "quantize": 8,
+   "id": "A_baseline_512x768"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 4.0,
+   "quantize": 8,
+   "id": "B_res_832x1248"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 4.0,
+   "quantize": "none",
+   "id": "C_res_bf16"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 50,
+   "guidance": 4.0,
+   "quantize": 8,
+   "id": "D_res_steps50"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 3.0,
+   "quantize": 8,
+   "id": "E_res_g3"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 5.0,
+   "quantize": 8,
+   "id": "F_res_g5"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 4.0,
+   "quantize": 8,
+   "negative": false,
+   "id": "G_res_no_negative"
+  },
+  {
+   "engine": "zimage-base",
+   "width": 832,
+   "height": 1248,
+   "steps": 30,
+   "guidance": 4.0,
+   "quantize": 8,
+   "prompt": "Anime key visual in the style of a 1990s OVA: crisp clean lineart, soft airbrushed gradients, rich colour. Full-body view of one adult woman in her early thirties, front view, standing straight in an A-pose with both arms held away from her body, legs apart, both feet visible, plain light grey background, no text, no watermark, nothing else in frame. She has long dark hair with a fringe swept over one eye, red eyes, red lips and a confident expression. Black satin corset top with a plunging neckline and gold trim, high-waisted black leather skirt with a thigh-high slit, black thigh-high stockings, black heeled boots, and a large black and gold mechanical gauntlet on her right forearm.",
+   "id": "H_res_short_prompt"
+  },
+  {
+   "engine": "turbo",
+   "width": 832,
+   "height": 1248,
+   "steps": 9,
+   "guidance": 4.0,
+   "quantize": 8,
+   "id": "T_turbo_832x1248"
+  }
+ ]
+}

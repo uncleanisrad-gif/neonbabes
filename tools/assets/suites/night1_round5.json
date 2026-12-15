@@ -1,0 +1,82 @@
+{
+ "name": "night1_round5",
+ "style": "Game asset concept, one isolated object only, whole object fully in frame, straight-on front view at eye level, orthographic, no perspective, centered, plain flat light-grey background, no ground shadow, no text, no scenery. Cel-shaded anime game style, clean outlines, flat colour areas, cyberpunk neon colour accents, PS2-era video game prop.",
+ "image": {
+  "engine": "turbo",
+  "steps": 9,
+  "quantize": 8
+ },
+ "shape": {
+  "preset": "mini-turbo",
+  "steps": 30,
+  "octree": 256
+ },
+ "assets": [
+  {
+   "id": "building_section_tall",
+   "category": "environment",
+   "size": [
+    832,
+    1248
+   ],
+   "prompt": "A narrow three-storey city building facade section with a shop front, windows, balconies and neon signs.",
+   "longest": 10.0,
+   "seed": 305
+  },
+  {
+   "id": "phone_booth",
+   "category": "prop",
+   "size": [
+    832,
+    1248
+   ],
+   "prompt": "A futuristic public phone booth with glass panels and a glowing cyan screen.",
+   "longest": 2.3,
+   "seed": 401
+  },
+  {
+   "id": "ticket_gate",
+   "category": "prop",
+   "prompt": "A metro station ticket gate turnstile with a small screen and flap doors.",
+   "longest": 1.4,
+   "seed": 402
+  },
+  {
+   "id": "traffic_cone",
+   "category": "prop",
+   "size": [
+    832,
+    1248
+   ],
+   "prompt": "An orange traffic cone with a reflective white band.",
+   "longest": 0.7,
+   "seed": 403
+  },
+  {
+   "id": "water_tank_roof",
+   "category": "prop",
+   "size": [
+    832,
+    1248
+   ],
+   "prompt": "A rooftop water tank on short metal legs with a ladder.",
+   "longest": 3.0,
+   "seed": 404
+  },
+  {
+   "id": "mob_cyber_ninja",
+   "category": "character",
+   "prompt": "Full-body standing cyber ninja enemy, adult man, dark armoured suit with glowing visor, short blade on the back, A-pose, front view.",
+   "height": 1.8,
+   "seed": 405
+  },
+  {
+   "id": "mob_hover_bike",
+   "category": "prop",
+   "prompt": "A hovering one-seat police bike with no wheels, glowing blue thrusters underneath.",
+   "longest": 2.4,
+   "seed": 406
+  }
+ ],
+ "_note": "Round 5: tall assets get a tall concept frame (size 832x1248); more types incl. a second mob character for the rig tournament."
+}

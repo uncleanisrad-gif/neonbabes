@@ -1,0 +1,45 @@
+{
+ "name": "night1_round6",
+ "style": "Game asset concept, one isolated object only, whole object fully in frame, straight-on front view at eye level, orthographic, no perspective, centered, plain flat light-grey background, no ground shadow, no text, no scenery. Cel-shaded anime game style, clean outlines, flat colour areas, cyberpunk neon colour accents, PS2-era video game prop.",
+ "image": {
+  "engine": "turbo",
+  "steps": 9,
+  "quantize": 8
+ },
+ "shape": {
+  "preset": "mini-turbo",
+  "steps": 30,
+  "octree": 256
+ },
+ "assets": [
+  {
+   "id": "mob_riot_cop",
+   "category": "character",
+   "prompt": "Full-body standing riot police enemy, adult man, armoured vest, helmet with visor, baton, A-pose, front view.",
+   "height": 1.85,
+   "seed": 501
+  },
+  {
+   "id": "mob_street_samurai",
+   "category": "character",
+   "prompt": "Full-body standing street samurai enemy, adult woman, short jacket, cargo trousers, katana at the hip, A-pose, front view.",
+   "height": 1.72,
+   "seed": 502
+  },
+  {
+   "id": "mob_heavy_brute",
+   "category": "character",
+   "prompt": "Full-body standing heavy brute enemy, big muscular adult man, tank top, cybernetic arms, A-pose, front view.",
+   "height": 1.95,
+   "seed": 503
+  },
+  {
+   "id": "npc_vendor",
+   "category": "character",
+   "prompt": "Full-body standing street food vendor, adult man, apron, headband, A-pose, front view.",
+   "height": 1.7,
+   "seed": 504
+  }
+ ],
+ "_note": "Round 6: characters only, silhouette fit off; each then goes through the rig tournament."
+}

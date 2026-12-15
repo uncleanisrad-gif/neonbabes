@@ -123,3 +123,12 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   hover bike). GPU idled ~50 min between rounds 4 and 5.
   Strict scores (cap +10 over owner-seen): concept 40, turnaround 0, shape 35, proportions 22, texture 26,
   rig 20, motion 20, in-game 25.
+- 07:30 HOURLY. Round 5: tall concept frames fixed the building (now 10 m, windows and balconies read) and suit
+  booth/cone/water tank; 5/7 valid. Ticket gate still has 7 zero-area faces (cleanup threshold too small at
+  local scale: next fix). Hover bike concept drew wheels (prompt). Cyber ninja (fit off) = second fully local
+  enemy walking cleanly (reports/characters/tournament_ninja/walk.png; hybrid rig won). Round 6 running:
+  riot cop, street samurai, heavy brute, food vendor (characters, fit off, then rig tournament).
+  Tonight's totals: 26 assets through the local chain, ~265 s each; 4 characters online (Hunyuan 3.6) + 3 local
+  rigged and animated; car + motorbike online.
+  Strict scores (cap +10 over owner-seen): concept 42, turnaround 0, shape 35, proportions 22, texture 27,
+  rig 20, motion 20, in-game 25.

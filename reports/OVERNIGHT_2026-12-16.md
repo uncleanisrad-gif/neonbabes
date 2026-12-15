@@ -89,3 +89,14 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Blocked on owner: trellis-mac setup script (local TRELLIS.2, unlimited image-to-3D) needs permission.
   Strict scores (owner-approved only; my unreviewed judgement capped at +10): concept 40, turnaround 0, shape 32,
   proportions 20, texture 22, rig 18, motion 18, in-game 22.
+- 04:35 HOURLY. (GPU sat idle ~1 h after the round-2 run while the session was paused; refilled now.)
+  Ronin tournament: auto-rig wins (14.7, torn 0%); SkinTokens/hybrid worse (sleeves). Auto-rig won all three
+  characters after the UV-seam weld. LoRA A/B (sk_anime_style on Turbo, 0.5/0.8/1.0, 2 seeds,
+  reports/characters/image_ab_zimage_lora_1db13f72/row.png): pushes a modern gacha-anime look and lengthens
+  the skirt; not a clear gain for the PS2/OVA target, left OFF by default. Local round-2 props (Hunyuan 2
+  mini-turbo, ~270 s shape each): shapes recognisable (crate, vending machine, lamp, barrier, bridge) but backs
+  blotchy and no UVs (validation failed). flat_texture now always UV-unwraps (all five valid) and --mirror-back
+  colours back faces; remaining error is the 3/4 concept view vs front projection, so round 3 (running) uses
+  straight-on orthographic concepts, plus drone and robot dog.
+  Strict scores unchanged except texture 22 -> 24 (props valid locally): concept 40, turnaround 0, shape 32,
+  proportions 20, texture 24, rig 18, motion 18, in-game 22.

@@ -1,0 +1,12 @@
+{
+ "asset": "assets/props/reference/hunyuan36_motorbike_ref.glb",
+ "source": "Tencent Hunyuan 3D Studio (online, free daily credits), image-to-3D",
+ "model": "3D\u751f\u6210 V3.6",
+ "face_option": "500k",
+ "texture": true,
+ "date": "2026-12-16",
+ "input_image": "reports/assets/suite_night1_round1_concepts_5777b7f3/motorbike/concept.png (Z-Image Turbo q8, local)",
+ "original_download": "20261216030232_04d721fa.glb",
+ "sha256": "d54604f1d844f78d56b4c0f0c0cf0747efcf399879f0269d0585303979299c57",
+ "note": "Free online service allowed by owner decision 2026-12-16."
+}

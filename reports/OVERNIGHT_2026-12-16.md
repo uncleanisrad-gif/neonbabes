@@ -75,3 +75,9 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   wins everywhere, so selection is automatic. 212 s per character for all three candidates.
 - 03:05 Hunyuan 3.6 car (last-but-one free credit, 500k option): 8k collapse looks crashed; 15k with planar merge
   first is clean (prep_static --planar 2). assets/environment/candidates/car_hatchback_game.glb, valid.
+- 03:15 Hunyuan 3.6 motorbike (last free credit today). Collapse decimation to the 8k prop budget SHREDS it
+  (even with progressive welds, reports/assets/hunyuan_motorbike/ladder.png). NEW tools/blender/bake_static.py:
+  voxel remesh -> collapse -> smart UV -> Cycles bake of base colour + normal map from the 490k original.
+  Result: 7,679 tris, recognisable bike (wheels, exhaust, stand), 84 s, valid prop
+  (reports/assets/hunyuan_motorbike/b8.png). Minor blue fringes at bake seams. Rule: collapse for simple/organic,
+  planar+collapse for boxy hard-surface, retopo+bake for intricate hard-surface.

@@ -49,10 +49,21 @@ if "--planar" in argv:  # hard-surface (cars, buildings): merge near-coplanar fa
     bpy.ops.object.modifier_apply(modifier="plan")
     t = obj.modifiers.new("tri", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="tri")
-for _ in range(4):  # collapse can land a little over the target: repeat until inside the budget
+diag = max(obj.dimensions) or 1.0
+welds = []
+for i in range(8):  # collapse can land a little over the target: repeat until inside the budget
     n = len(obj.data.polygons)
     if n <= opt["--tris"]:
         break
+    if i >= 3:
+        # Still stuck: many tiny separate shells/cracks block collapse. Weld at a growing distance
+        # (0.05%, 0.1%, 0.2% ... of the object size) so they can merge, then collapse again.
+        d = diag * 0.0005 * 2 ** (i - 3)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.remove_doubles(threshold=d)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        welds.append(round(d, 5))
     m = obj.modifiers.new("dec", "DECIMATE")
     m.ratio = opt["--tris"] * 0.98 / n
     bpy.ops.object.modifier_apply(modifier="dec")
@@ -84,6 +95,6 @@ bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", use_selection=
 rep = {"input": str(src), "output": str(out), "triangles_in": tris0,
        "triangles": sum(len(p.vertices) - 2 for p in obj.data.polygons),
        "size_m": [round(x * s, 3) for x in size], "scale": round(s, 4), "textures": tex,
-       "seconds": round(time.time() - t0, 1)}
+       "seconds": round(time.time() - t0, 1), "extra_welds_m": welds}
 rep_path.write_text(json.dumps(rep, indent=1))
 print("prep_static:", json.dumps(rep))

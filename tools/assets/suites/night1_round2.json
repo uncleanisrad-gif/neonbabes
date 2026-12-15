@@ -1,0 +1,100 @@
+{
+ "name": "night1_round2",
+ "style": "Game asset concept, one isolated object only, whole object fully in frame, three-quarter view from slightly above, centered, plain flat light-grey background, no ground shadow, no text, no scenery, no buildings in the background. Cel-shaded anime game style, clean outlines, flat colour areas, cyberpunk neon colour accents, PS2-era video game prop.",
+ "image": {
+  "engine": "turbo",
+  "steps": 9,
+  "quantize": 8
+ },
+ "shape": {
+  "preset": "mini-turbo",
+  "steps": 30,
+  "octree": 256
+ },
+ "assets": [
+  {
+   "id": "hero_06_heiress",
+   "category": "character",
+   "image": "reports/characters/concepts_heroines_round4_turbo_414393d1/06_heiress.png",
+   "height": 1.72,
+   "seed": 102
+  },
+  {
+   "id": "mob_street_thug",
+   "category": "character",
+   "prompt": "Full-body standing street-gang thug enemy, adult man, hoodie with glowing stripes, cybernetic arm, baseball bat, A-pose, front view.",
+   "height": 1.8,
+   "seed": 201
+  },
+  {
+   "id": "mob_security_drone",
+   "category": "prop",
+   "prompt": "Hovering security drone enemy, round armoured body, single red camera eye, four small rotors.",
+   "longest": 0.9,
+   "seed": 202
+  },
+  {
+   "id": "mob_cyber_dog",
+   "category": "prop",
+   "prompt": "Robotic guard dog enemy standing on four legs, armour plates, glowing visor.",
+   "longest": 1.2,
+   "seed": 203
+  },
+  {
+   "id": "crate_cargo",
+   "category": "prop",
+   "prompt": "Reinforced cargo crate, metal corners, warning stripes, stencil markings, slightly worn.",
+   "longest": 1.0,
+   "seed": 204
+  },
+  {
+   "id": "vending_machine",
+   "category": "prop",
+   "prompt": "Japanese street vending machine, glowing front panel with drink cans, coin slot.",
+   "height": 1.9,
+   "seed": 205
+  },
+  {
+   "id": "car_hatchback",
+   "category": "environment",
+   "prompt": "Compact 1990s hatchback car, side three-quarter view, neon underglow, wet paint.",
+   "longest": 4.0,
+   "seed": 206
+  },
+  {
+   "id": "motorbike",
+   "category": "prop",
+   "prompt": "Futuristic sport motorbike, fairings, single headlight, parked on its stand.",
+   "longest": 2.1,
+   "seed": 207
+  },
+  {
+   "id": "street_lamp",
+   "category": "prop",
+   "prompt": "Tall curved street lamp with a glowing lamp head and an attached small sign.",
+   "height": 3.8,
+   "seed": 208
+  },
+  {
+   "id": "barrier_road",
+   "category": "prop",
+   "prompt": "A single concrete jersey road barrier block, yellow and black hazard stripes, small graffiti tag on the side.",
+   "longest": 2.0,
+   "seed": 209
+  },
+  {
+   "id": "bridge_footbridge",
+   "category": "environment",
+   "prompt": "A short steel pedestrian footbridge: flat deck with solid side railings and neon strip lights, chunky simple shape, side three-quarter view.",
+   "longest": 12.0,
+   "seed": 210
+  },
+  {
+   "id": "building_shopfront",
+   "category": "environment",
+   "prompt": "Narrow two-storey shopfront building, noodle shop sign, shutter, air-conditioner units, whole building visible.",
+   "height": 8.0,
+   "seed": 211
+  }
+ ]
+}

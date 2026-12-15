@@ -155,12 +155,36 @@ def _ground(frame):
         set_loc(hips, up - drop, frame)
 
 
+S = lambda t, ph=0.0: math.sin(2 * math.pi * (t + ph))
+# Secondary motion: learned rigs (SkinTokens) add hair/skirt chains (named hair.NN / extra.* by name_skeleton.py).
+# Each link swings a little behind its parent (phase lag down the chain), so the tips whip. (amp deg, drag deg, sideways deg)
+HAIR = [pb for pb in arm.pose.bones if re.match(r"(hair|extra)\.", pb.name)]
+HAIR_MOTION = {"idle": (1.5, 0, 0), "walk": (4, 3, 2), "run": (7, 12, 3), "jump": (2, -10, 0), "fall": (3, -18, 0), "spin": (3, 4, 14)}
+_depth = {}
+for pb in HAIR:
+    d, q = 0, pb
+    while q.parent is not None and q.parent in HAIR:
+        d, q = d + 1, q.parent
+    _depth[pb.name] = d
+
+
+def _hair(name, frame, t):
+    amp, drag, side = HAIR_MOTION.get(name, (0, 0, 0))
+    for pb in HAIR:
+        k = _depth[pb.name]
+        lag = 0.07 * (k + 1)
+        set_rot(pb, rot(X, (amp * S(t, -lag) + drag / max(1, len(HAIR) // 3)) * (0.5 + 0.15 * k)) @
+                rot(Y, side * S(t, 0.25 - lag) * 0.3), frame)
+
+
 def action(name, frames, fn):
     act = bpy.data.actions.new(name)
     arm.animation_data_create()
     arm.animation_data.action = act
     for f in range(frames + 1):
         fn(f, f / frames)
+        if HAIR:
+            _hair(name, f, f / frames)
         if name in GROUNDED:
             _ground(f)
     track = arm.animation_data.nla_tracks.new()
@@ -169,7 +193,6 @@ def action(name, frames, fn):
     arm.animation_data.action = None
 
 
-S = lambda t, ph=0.0: math.sin(2 * math.pi * (t + ph))
 REST_FOOT_Z = _foot_min() if FEET else 0.0
 print("feet bones:", [pb.name for pb in FEET], "rest foot z:", round(REST_FOOT_Z, 3))
 action("idle", 60, lambda f, t: pose(f, arms=(4 * S(t), 4 * S(t)), elbows=(-8, -8), lean=1.5 * S(t), bob=0.008 * S(t), head=-1.5 * S(t)))

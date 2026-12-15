@@ -7,6 +7,8 @@ upper arm / forearm / hand) and BODY (everything else), and count ARM vertices t
 surface (nearest BODY point within 8 cm with the arm vertex behind its normal). Reports the worst and mean
 percentage of arm vertices inside the body per action, plus which frame is worst. Lower is better;
 0.5% or less reads as clean in a turntable.
+Also reports mesh tearing/stretching: stretch_p999 = the 99.9th percentile edge-length ratio (posed / rest)
+and torn_edges_pct = edges stretched over 2x (a skirt skinned to separate legs shreds; owner, 2026-12-16).
 """
 import json
 import re
@@ -31,6 +33,8 @@ for v in mesh.data.vertices:
     is_arm.append(bool(best and ARM_RE.search(gname.get(best.group, ""))))
 arm_idx = [i for i, a in enumerate(is_arm) if a]
 report = {"asset": str(src), "arm_vertices": len(arm_idx), "actions": {}}
+EDGES = [tuple(e.vertices) for e in mesh.data.edges]
+REST = [(mesh.data.vertices[a].co - mesh.data.vertices[b].co).length for a, b in EDGES]
 dg = bpy.context.evaluated_depsgraph_get()
 scn = bpy.context.scene
 for act in bpy.data.actions:
@@ -40,6 +44,7 @@ for act in bpy.data.actions:
         t.mute = True
     f0, f1 = (int(x) for x in act.frame_range)
     worst, total, n, worst_f = 0.0, 0.0, 0, f0
+    s999, torn = 0.0, 0.0
     for f in range(f0, f1 + 1, 2):
         scn.frame_set(f)
         ev = mesh.evaluated_get(dg)
@@ -70,6 +75,10 @@ for act in bpy.data.actions:
             if hit[0] is not None and (co - hit[0]).dot(hit[1]) < -0.004:
                 inside += 1
         pct = 100.0 * inside / max(len(arm_idx), 1)
+        ratios = sorted((me.vertices[a].co - me.vertices[b].co).length / r for (a, b), r in zip(EDGES, REST) if r > 1e-5)
+        if ratios:
+            s999 = max(s999, ratios[int(len(ratios) * 0.999) - 1])
+            torn = max(torn, 100.0 * sum(1 for x in ratios if x > 2.0) / len(ratios))
         total += pct
         n += 1
         if pct > worst:
@@ -78,6 +87,7 @@ for act in bpy.data.actions:
         bm2.free()
         ev.to_mesh_clear()
     report["actions"][act.name] = {"worst_pct": round(worst, 2), "mean_pct": round(total / max(n, 1), 2),
-                                   "worst_frame": worst_f}
+                                   "worst_frame": worst_f, "stretch_p999": round(s999, 2),
+                                   "torn_edges_pct": round(torn, 3)}
     print(act.name, report["actions"][act.name], flush=True)
 rep_path.write_text(json.dumps(report, indent=1))

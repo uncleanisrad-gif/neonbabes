@@ -57,7 +57,8 @@ spin.keyframe_insert("rotation_euler", frame=frames)
 scn = bpy.context.scene
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scn.collection.objects.link(cam)
-cam.location = (0, -4.6, 0.92)
+# Aim at the middle of short, wide things (cars, barriers) instead of a standing character's chest height.
+cam.location = (0, -4.6, min(0.92, max(0.35, height * s * 0.5)))
 cam.rotation_euler = (math.radians(90), 0, 0)
 cam.data.lens = 100  # frames about 2.2 m of height at 4.6 m
 scn.camera = cam

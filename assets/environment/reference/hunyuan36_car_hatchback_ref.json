@@ -1,0 +1,13 @@
+{
+ "asset": "assets/environment/reference/hunyuan36_car_hatchback_ref.glb",
+ "source": "Tencent Hunyuan 3D Studio (online, free daily credits), image-to-3D",
+ "model": "3D\u751f\u6210 V3.6",
+ "face_option": "500k",
+ "texture": true,
+ "date": "2026-12-16",
+ "input_image": "reports/assets/suite_night1_round1_concepts_5777b7f3/car_hatchback/concept.png (Z-Image Turbo q8, local)",
+ "original_download": "20261216025356_f41d4489.glb",
+ "sha256": "612835f3d5f360042aa5046a717e009015d658f93e4be1d3460b5271634da5f6",
+ "faces_reported": 491698,
+ "note": "Free online service allowed by owner decision 2026-12-16."
+}

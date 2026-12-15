@@ -8,6 +8,7 @@ real-world size, puts the origin at the base centre (floor at z=0), downsizes te
 exports a GLB. Writes a JSON report (input/output triangles, size, textures, seconds).
 """
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -42,6 +43,12 @@ bpy.ops.mesh.remove_doubles(threshold=1e-6)
 bpy.ops.object.mode_set(mode="OBJECT")
 tri = obj.modifiers.new("tri", "TRIANGULATE")  # count what the exporter will write
 bpy.ops.object.modifier_apply(modifier="tri")
+if "--planar" in argv:  # hard-surface (cars, buildings): merge near-coplanar faces first, keeps panels flat
+    m = obj.modifiers.new("plan", "DECIMATE")
+    m.decimate_type, m.angle_limit, m.delimit = "DISSOLVE", math.radians(float(argv[argv.index("--planar") + 1])), {"UV"}
+    bpy.ops.object.modifier_apply(modifier="plan")
+    t = obj.modifiers.new("tri", "TRIANGULATE")
+    bpy.ops.object.modifier_apply(modifier="tri")
 for _ in range(4):  # collapse can land a little over the target: repeat until inside the budget
     n = len(obj.data.polygons)
     if n <= opt["--tris"]:

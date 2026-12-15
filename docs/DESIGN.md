@@ -1,0 +1,118 @@
+# Design doc (working title: Untitled Heroines Platformer)
+
+A hobby 3D platformer in the style of the late-90s PlayStation corridor platformers:
+tight controls, a fixed-track camera and crate-breaking levels, with modern cel-shaded
+graphics and three swappable heroines. Played on a controller. PC only. Made in Godot 4.6.
+
+Everything here is original. The classics inspire the *genre* and *feel*; we don't
+copy their characters, crate designs, hub, sounds or level layouts.
+
+## Pillars
+
+1. **Controls first.** If running and jumping on a grey box isn't fun, nothing else matters.
+2. **Readable 3D.** Fixed camera, blob shadow under the player, clear silhouettes.
+3. **Three heroines, one moveset.** Swap any time; each adds one special move.
+4. **Cel-shaded style.** Flat color bands, outlines, rim light.
+
+## Controls (Xbox names; PlayStation pads map to the same buttons)
+
+| Input | Action |
+|---|---|
+| Left stick / D-pad | Run (analog, relative to the camera) |
+| A | Jump. Hold for full height. Press again in the air for a double jump. |
+| X | Spin attack. Breaks crates, defeats enemies. Once per jump it gives a small hover. |
+| B or RT (on the ground, running) | Slide. Press A during the slide for a **long jump**. |
+| B or RT (held, standing) | Crouch. Press A for a **high jump**. |
+| B or RT (in the air) | Body slam. Breaks crates where you land. |
+| Y (in the air) | The current heroine's special move (see below). |
+| LB / RB | Swap heroine |
+| Start | Pause |
+
+Keyboard for testing: WASD/arrows, Space jump, J spin, Shift/K crouch, L special, Q/E swap, Esc pause.
+
+**Modern fixes (invisible to the player):** a coyote time of 0.1 s (jump just after leaving a ledge),
+a jump buffer of 0.12 s (a jump pressed just before landing still counts), a variable jump height, and
+fast acceleration and stopping.
+
+## Heroines
+
+They share the full moveset. Each adds one special move, so swapping becomes a puzzle tool, not just a costume.
+
+| Name (placeholder) | Special | Use in levels |
+|---|---|---|
+| Aiko | **Glide**: hold Y while falling | Long gaps, slow controlled landings |
+| Rin | **Air dash**: Y in the air, once per jump | Fast horizontal gaps |
+| Mei | **Power slam**: Y in the air | Breaks steel crates and seals |
+
+Character designs: see "Character concepts" below. They're original characters, inspired by the
+mood of the reference images: confident, athletic adult fighters with bold outfits.
+
+## Measured numbers (from `tests/jump_metrics.gd`)
+
+| Move | Result | Level rule |
+|---|---|---|
+| Jump (held) | 2.07 high | Basic obstacles stay under 2 |
+| Jump + double jump | 3.59 high, 8.1 far | Gaps under 8 need no tricks |
+| High jump + double jump | 5.03 high | "High jump" ledges are 4–5 high |
+| Long jump + double jump | 13.2 far | "Long jump" gaps are 9–12 |
+| Glide / air dash | 13.7 / 16.6 reach, 2.1 higher | Bonus routes need a special |
+
+## Level objects (placeholders, to be redesigned)
+
+- **Basic crate**: spin, stomp or slam it; it gives shards.
+- **Bounce crate (^)**: springs you high (higher if you hold A); breaks after 5 bounces, or when spun.
+- **Checkpoint crate (C)**: sets the respawn point.
+- **Explosive crate (!)**: stomp it to start a 3 s fuse; spinning or slamming it makes it explode at once and hurts you.
+- **Steel crate**: only Mei's power slam breaks it.
+- **Shards**: 100 shards give an extra life.
+- **Relic**: one optional secret per level, usually behind a heroine's special.
+- **Enemy**: spin it, slam it or land on it. Touching it otherwise costs a life (one-hit deaths, as in the genre).
+
+## Camera
+
+The camera rides a `Path3D` rail, staying at the point nearest the player. It follows the player sideways a little and follows height
+only while she is on the ground, so jumps don't bob the view. Planned: chase sections (camera in front, the player runs toward it)
+and side-on 2.5D sections, made by switching the camera offset per section.
+
+## Art pipeline
+
+- **Characters:** made by Claude as Blender Python scripts: low-poly meshes, a painted-on face texture, a skeleton and
+  keyframed animation. Expect a stylized, late-PS2 low-poly look with modern toon shading, not high-detail models.
+  First a test model of one heroine for approval. If you don't like it, the fallback is VRoid Studio.
+- **Shading:** for now Godot's built-in toon diffuse. Next: a custom toon shader with a ramp, rim light and outlines.
+- **Environments and objects:** generic placeholder shapes now, to be replaced later.
+
+## Roadmap
+
+1. ✅ Rough prototype: moveset, swapping, rail camera, crates, enemies, checkpoints, HUD, pause, rumble, tests.
+2. Playtest on a real controller and tune the feel. ← **you are here**
+3. Toon shader and outlines; the first heroine test model.
+4. A finished vertical-slice level: themed art, sound, music, menus.
+5. More levels, a hub or level select, bosses, saving.
+
+## Open questions
+
+- The world and setting (the theme of the first level).
+- Final names, personalities and how much story.
+- What replaces the placeholder crate types and the shard collectible.
+
+## Character concepts (first pass, from the references)
+
+These blend the *traits* of the references into new characters. None of them is a copy of an existing character.
+
+**Mei: the brawler (power slam)**
+- Long dark hair in a low tied tail, red-brown eyes.
+- A cropped tank top with suspenders, a short pleated skirt, thigh-highs, chunky combat boots.
+- One oversized mechanical gauntlet that powers the slam. Palette: cream, charcoal, crimson.
+
+**Aiko: the duelist (glide)**
+- A silver-lavender asymmetric bob.
+- A dark violet bodysuit with gold armor plates on one arm and shoulder, plus thigh-high boots.
+- A segmented ribbon blade that she spins overhead like a rotor to glide. Palette: violet, gold, black.
+
+**Rin: the street racer (air dash)**
+- Long bright pink hair under a cap with a chain band.
+- A cropped off-shoulder top, denim hot pants, and a cuff and chain on her belt.
+- Jet heels that fire for the dash. Palette: hot pink, denim blue, white.
+
+**Unlockable outfits:** pilot bodysuits (navy with orange trim) and a swimwear set, unlocked by collecting relics.

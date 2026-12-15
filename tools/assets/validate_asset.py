@@ -66,6 +66,9 @@ if not std["size"][0] <= size <= std["size"][1]:
     errors.append(f"largest dimension {size:.2f} m outside {std['size']} (wrong scale?)")
 if category == "character" and (dims[2] < dims[1] or dims[2] < 0.6 * dims[0]):
     errors.append("character is not upright (Z is not its tallest axis)")
+if category == "character" and dims[1] > 0.6 * dims[2]:  # a body is shallow front-to-back
+    errors.append(f"character is {dims[1] / dims[2]:.2f}x as deep as tall: box-like blob, not a body "
+                  "(e.g. a failed shape stage)")
 if meshes and abs(lo[2]) > 0.05 * max(size, 1):
     errors.append(f"origin not at base: lowest point z={lo[2]:.3f}")
 cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2

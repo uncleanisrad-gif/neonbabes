@@ -1,0 +1,13 @@
+diff --git a/shape/runner.py b/shape/runner.py
+index 7df41e5..6e373c8 100644
+--- a/shape/runner.py
++++ b/shape/runner.py
+@@ -176,6 +176,8 @@ def run_shape_pipeline(image_paths: List[Path], mode: str, args, forced_preset:
+     if args.shape_variant:
+         load_kwargs["variant"] = args.shape_variant
+ 
++    # fp16 on MPS turns the shape field into scattered noise (a box-filling mesh); fp32 is correct.
++    load_kwargs["dtype"] = torch.float32 if device == "mps" else torch.float16
+     pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(**load_kwargs)
+ 
+     gen = torch.manual_seed(args.seed)

@@ -28,6 +28,8 @@ var _hero: Node3D
 var _anim: AnimationPlayer
 var _cam: Camera3D
 var _t := 0.0
+var _shot := ""  # camera-only fly-throughs: dolly, crane, skim
+var _no_heroine := false
 
 
 func _ready() -> void:
@@ -40,6 +42,10 @@ func _ready() -> void:
 			_heroine_path = arg.trim_prefix("--heroine=")
 		elif arg == "--walk":
 			_walk = true
+		elif arg.begins_with("--shot="):
+			_shot = arg.trim_prefix("--shot=")
+		elif arg == "--no-heroine":
+			_no_heroine = true
 	_environment()
 	_street()
 	CityDressing.build(self, 2.0, -STREET_LENGTH)
@@ -52,7 +58,8 @@ func _ready() -> void:
 	_billboard(Vector3(-11.0, 19.0, -44.0))
 	for i in 3:
 		_car(i)
-	_heroine()
+	if not _no_heroine:
+		_heroine()
 	_camera_and_film()
 
 
@@ -60,6 +67,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _walk and _hero:
 		_walk_step(delta)
+	elif _shot != "":
+		_shot_step()
 	for c in _cars:
 		var n: Node3D = c.node
 		n.position.x += c.speed * delta
@@ -404,6 +413,25 @@ func _walk_step(delta: float) -> void:
 	var cam_target := Vector3(p.x * 0.4, 2.3, cam_z)
 	_cam.position = _cam.position.lerp(cam_target, clampf(delta * 3.0, 0.0, 1.0))
 	_cam.look_at(Vector3(p.x * 0.6, 1.3, p.z - 1.5))
+
+
+## Camera-only shots, 10 s each, for showing the street in motion.
+func _shot_step() -> void:
+	var k := clampf(_t / 10.0, 0.0, 1.0)
+	var e := k * k * (3.0 - 2.0 * k)  # ease in/out
+	match _shot:
+		"dolly":  # eye-level walk down the street, slight handheld sway
+			var z := 0.5 - 14.0 * k
+			_cam.position = Vector3(0.6 * sin(_t * 0.7), 1.7 + 0.03 * sin(_t * 4.4), z)
+			_cam.look_at(Vector3(0.4 * sin(_t * 0.35), 2.4, z - 12.0))
+		"crane":  # rise from the wet road to reveal the skyline and the stepped tower
+			_cam.position = Vector3(1.5, lerpf(0.4, 26.0, e), lerpf(-4.0, -16.0, e))
+			_cam.look_at(Vector3(4.0, lerpf(1.5, 22.0, e), -80.0))
+		"skim":  # fast and low over the reflections, like a passing bike
+			var z := 2.0 - 45.0 * e
+			_cam.position = Vector3(-2.2 + 3.0 * e, 0.45, z)
+			_cam.look_at(Vector3(-1.0 + 2.0 * e, 1.6, z - 10.0))
+			_cam.rotate_object_local(Vector3.FORWARD, deg_to_rad(-6.0 + 9.0 * e))
 
 
 func _camera_and_film() -> void:

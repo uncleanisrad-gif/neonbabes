@@ -106,6 +106,18 @@ ARMS_DOWN = {"L": rot(Y, ARM_DOWN_DEG - _droop(B["upperarmL"])), "R": rot(Y, -(A
 print("rest arm droop (deg):", round(_droop(B["upperarmL"]), 1), round(_droop(B["upperarmR"]), 1))
 
 
+# Legs: image-to-3D characters stand legs-apart (A-pose), which read as a wide, odd stance in idle/walk
+# (owner, 2026-12-16). Rotate each thigh in so the foot sits STANCE_KEEP of its rest splay from under the hip.
+STANCE_KEEP = 0.3
+def _splay(side):
+    th, sh = B["thigh" + side], B["shin" + side]
+    W3 = arm.matrix_world.to_3x3()
+    d = W3 @ (sh.bone.tail_local - th.bone.head_local)
+    return math.degrees(math.atan2(abs(d.x), max(-d.z, 1e-6)))
+LEGS_IN = {"L": rot(Y, _splay("L") * (1 - STANCE_KEEP)), "R": rot(Y, -_splay("R") * (1 - STANCE_KEEP))}
+print("rest leg splay (deg):", round(_splay("L"), 1), round(_splay("R"), 1))
+
+
 def pose(frame, legs=(0, 0), knees=(0, 0), arms=(0, 0), elbows=(0, 0), lean=0, bob=0, twist=0, head=0):
     for pb in arm.pose.bones:  # reset everything we don't drive
         pb.rotation_mode = "QUATERNION"
@@ -114,7 +126,7 @@ def pose(frame, legs=(0, 0), knees=(0, 0), arms=(0, 0), elbows=(0, 0), lean=0, b
     set_rot(B["spine"], rot(X, lean), frame)
     set_rot(B["head"], rot(X, head), frame)
     for i, s in enumerate("LR"):
-        set_rot(B["thigh" + s], rot(X, legs[i]), frame)
+        set_rot(B["thigh" + s], rot(X, legs[i]) @ LEGS_IN[s], frame)
         set_rot(B["shin" + s], rot(X, knees[i]), frame)
         set_rot(B["upperarm" + s], rot(X, arms[i]) @ ARMS_DOWN[s], frame)
         set_rot(B["forearm" + s], rot(X, elbows[i]), frame)

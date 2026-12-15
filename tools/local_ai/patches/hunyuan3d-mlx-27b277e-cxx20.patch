@@ -1,0 +1,61 @@
+diff --git a/libraries/mtlbvh/setup.py b/libraries/mtlbvh/setup.py
+index e53b19e..4e26714 100644
+--- a/libraries/mtlbvh/setup.py
++++ b/libraries/mtlbvh/setup.py
+@@ -72,7 +72,7 @@ def _metal_extensions():
+         include_dirs=[os.path.join(ROOT, "src")] + torch_includes,
+         library_dirs=torch_libs,
+         extra_compile_args=[
+-            "-std=c++17", "-O2", "-fobjc-arc",
++            "-std=c++20", "-O2", "-fobjc-arc",
+             "-DTORCH_EXTENSION_NAME=_C",
+             "-DTORCH_API_INCLUDE_EXTENSION_H",
+         ],
+diff --git a/libraries/mtldiffrast/setup.py b/libraries/mtldiffrast/setup.py
+index d190250..6d6e91b 100644
+--- a/libraries/mtldiffrast/setup.py
++++ b/libraries/mtldiffrast/setup.py
+@@ -74,7 +74,7 @@ def _metal_extensions():
+         library_dirs=torch_libs,
+         extra_compile_args=[
+             "-x", "objective-c++",
+-            "-std=c++17", "-O2", "-fobjc-arc",
++            "-std=c++20", "-O2", "-fobjc-arc",
+             "-DTORCH_EXTENSION_NAME=_C",
+             "-DTORCH_API_INCLUDE_EXTENSION_H",
+         ],
+diff --git a/libraries/mtlgemm/setup.py b/libraries/mtlgemm/setup.py
+index d6b4a2d..99674c7 100644
+--- a/libraries/mtlgemm/setup.py
++++ b/libraries/mtlgemm/setup.py
+@@ -166,7 +166,7 @@ if BUILD_TARGET == "metal":
+         library_dirs=[],
+         libraries=["c10", "torch", "torch_cpu", "torch_python"],
+         extra_compile_args=[
+-            "-std=c++17",
++            "-std=c++20",
+             "-O2",
+             "-fPIC",
+             "-fobjc-arc",
+diff --git a/libraries/mtlmesh/setup.py b/libraries/mtlmesh/setup.py
+index e378c09..60616b8 100644
+--- a/libraries/mtlmesh/setup.py
++++ b/libraries/mtlmesh/setup.py
+@@ -108,7 +108,7 @@ def _metal_extensions():
+         library_dirs=torch_libs,
+         extra_compile_args=[
+             "-x", "objective-c++",
+-            "-std=c++17", "-O2", "-fobjc-arc",
++            "-std=c++20", "-O2", "-fobjc-arc",
+             "-DTORCH_EXTENSION_NAME=_C",
+             "-DTORCH_API_INCLUDE_EXTENSION_H",
+         ],
+@@ -134,7 +134,7 @@ def _metal_extensions():
+             ],
+             include_dirs=torch_includes,
+             library_dirs=torch_libs,
+-            extra_compile_args=["-O2", "-std=c++17",
++            extra_compile_args=["-O2", "-std=c++20",
+                                 "-DTORCH_EXTENSION_NAME=_xatlas",
+                                 "-DTORCH_API_INCLUDE_EXTENSION_H"],
+             extra_link_args=["-lc10", "-ltorch", "-ltorch_cpu", "-ltorch_python"],

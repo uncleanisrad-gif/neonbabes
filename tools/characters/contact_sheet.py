@@ -15,6 +15,8 @@ def main():
     for i, (path, label) in enumerate(items):
         x, y = (i % COLS) * W, (i // COLS) * (H + LABEL)
         sheet.paste(Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS), (x, y))
+        while draw.textlength(label, font=font) > W - 12:  # keep long titles inside their cell
+            label = label[:-2] + "…"
         draw.text((x + 8, y + H + 7), label, fill="black", font=font)
     sheet.save(out)
 

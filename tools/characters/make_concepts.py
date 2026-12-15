@@ -40,7 +40,8 @@ def main():
 
     spec = json.loads(Path(args.spec).read_text())
     data = json.loads((HERE / "heroines.json").read_text())
-    d = {**data["defaults"], "common_prompt": data["common_prompt"]}
+    # A round may set its own style line; heroines.json's stays the default.
+    d = {**data["defaults"], "common_prompt": spec.get("common_prompt", data["common_prompt"])}
     cfg = mh.ai_config()
     concepts = [c for c in spec["concepts"] if not args.only or c["id"] in args.only]
     out = mh.ROOT / "reports/characters" / f"concepts_{Path(args.spec).stem}_{uuid.uuid4().hex[:8]}"

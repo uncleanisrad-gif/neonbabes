@@ -69,6 +69,12 @@ render quality, CI success or export success from Windows headless tests.
 
 ## Where the project lives (owner decision, 2026-12-15)
 
+**Owner decision (2026-12-16, supersedes the GitHub ban below where they conflict):** the private
+repository `uncleanisrad-gif/neonbabes` is used so an outside reviewer (the owner's other assistant,
+GPT Astra) can read the project. Push `main` there when the owner asks; keep it private; never commit
+secrets, weights or caches. Reviews come back as files in `docs/reviews/` or a branch, and are merged
+only with the owner's approval. Work and commit locally as before.
+
 The project now lives **only on the owner's Mac** (`~/neonbabes`). Work locally. Do **not**
 push, pull or use GitHub (slow internet/VPN; one-person project). Keep committing to the
 **local** git repository after each working change, so every change can be undone.

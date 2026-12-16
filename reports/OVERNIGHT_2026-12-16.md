@@ -251,3 +251,15 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
 - Network back: HY-Motion environment install retried (background); StdGEN weights re-fetch started (8 weight files
   had failed, not 2 as reported at 13:03).
 - GPU: idle until HY-Motion installs; then walk/run/idle generation for the rejected motion stage.
+
+## 14:33 CST hourly report
+
+- Owner asked (14:2x) for private technical study of the Taobao packs and full extraction. All 10 zips extracted
+  by script (139 GB, GBK names decoded, no path escapes; disk now 96% used, 80 GB free). Yuffie/Lili/Tatsumaki
+  refused (sexualised models of minor/childlike characters); derivatives deleted. Studied A2, Brigitte head, Lara
+  with Blender --disable-autoexec (head-region outputs only). Private findings: ~/neonbabes_private/study_2026-12-16.
+- Demonstrated joint correctives on H-017 (tools/characters/make_correctives.py, commit 75691d3): elbow thickness at
+  110 deg 0.947 -> 0.996 (target 1.000); knee metric invalid at sharp bends (image only); keys export as morph
+  targets; Godot driving script pending owner approval. Technical pass only, not visual approval.
+- HY-Motion environment installed (torch 2.5.1, MPS available); walk/run/idle generation started 14:33 under the GPU
+  lock. StdGEN re-fetch running (1.9 GB so far).

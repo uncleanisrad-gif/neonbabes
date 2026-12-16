@@ -202,3 +202,8 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   bones, separate Body/Face/Hair, 58 face expression keys). Neutral views in reports/characters/pilot_h017/vroid_01/views.
   Gaps vs concept: modern VRoid face (not 90s OVA), hair shorter and missing the swept-up lock, legs thin, outfit
   placeholder. review_views.py: finds VRoid head bone, skips material-less helper meshes.
+- 11:25 H-017 pilot 2 (VRoid): long hair, cropped jacket, short shorts, lace-up boots, more leg bulk; project
+  saved (h017_courier.vroid). New tools/blender/vroid_recolor.py (luminance duotone per garment texture; handles
+  VRoid's unlit materials) tinted jacket and shorts navy. Views in reports/characters/pilot_h017/vroid_02/views.
+  Remaining gaps: jacket closed (concept open over white crop top), no collar/patches/belt/holster, hair longer
+  than concept with eye-covering bangs, modern VRoid face, boots lack red trim, materials unlit.

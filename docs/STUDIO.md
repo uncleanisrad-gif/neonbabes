@@ -1,7 +1,7 @@
 # Neon Studio: local generator app
 
-A small web app on this Mac for making characters, enemies, backgrounds, props, edits, cut-outs, 3D shapes and
-motions with the models already installed. No Claude tokens, no internet, no account.
+A small web app on this Mac for **2D images**: characters, enemies, backgrounds, props, edits and cut-outs, with the
+models already installed. 3D, rigging and motion stay with Claude + Blender (owner decision, 16 Dec 2026). No Claude tokens, no internet, no account.
 
 **Start:** double-click `Neon Studio.command` in the project folder (or run `python3 tools/studio/studio.py`).
 It opens http://127.0.0.1:7860. Close the Terminal window to stop it.
@@ -11,11 +11,9 @@ It opens http://127.0.0.1:7860. Close the Terminal window to stop it.
 | Create | Z-Image Turbo (default) / Z-Image base / Qwen-Image 2512, plus any LoRA | Turbo: ~6 s load, then 12–19 s per image |
 | Edit | Qwen-Image-Edit 2511 (change a picture with words) | 2–4 min |
 | Cut out | RMBG background removal (Hunyuan's remover) | ~20 s |
-| Image → 3D | Hunyuan3D 2 mini-turbo (shape; optional paint) or TRELLIS.2 | 2–6 min shape, +10–15 min paint |
-| Motion | HY-Motion 1.0 text → SMPL-X motion (.npz) | ~1 min per clip |
 
 - Outputs: `reports/studio/<date>/` (git-ignored), each with a `.json` sidecar holding prompt, seed and settings.
-  Gallery buttons: remix, same seed, edit, img2img, cut out, →3D, show in Finder, star.
+  Gallery buttons: remix, same seed, edit, img2img, cut out, show in Finder, star.
 - One GPU job at a time; it shares `tools/local_ai/runs/gpu.lock` with every other pipeline tool. The Z-Image
   model stays loaded between images with the same model + LoRA and unloads after 10 idle minutes.
 - Presets (categories, styles, sizes, default recipe) live in `tools/studio/presets.json`; edit and reload the page.
@@ -38,6 +36,6 @@ From 56 judged concepts (`reports/concepts/battery_20261216/PREFERENCES.md`):
   fighting-game art, Technically-Color, 3D MMORPG; adult set: hentai studio quality, anime NSFW characters + style,
   anime flat style, anatomy fix. Taste reads as: **80s–90s painted anime, film grain, night neon, strong silhouettes**.
 - **Working rules:** stay near 1 megapixel (512×768 gives blotchy faces); keep the style line short (long stacked
-  style words caused crossed legs); front view on plain grey for anything going to 3D.
+  style words caused crossed legs); front view on plain grey (then Cut out) for anything going to 3D with Claude + Blender.
 - **Heroine target H-018:** adult, late twenties; short black bob; black high-collar long dress with a slit; boots.
 - **3D:** Hunyuan clay shape approved; Hunyuan paint rejected for heroines; proportions still off.

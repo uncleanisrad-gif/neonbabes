@@ -1,66 +1,167 @@
 {
  "_about": "Neon Studio presets. Edit freely; the app re-reads this file on every page load. Defaults follow the owner's picks (see docs/STUDIO.md and reports/concepts/battery_20261216/PREFERENCES.md).",
- "defaults": {"category": "heroine", "style": "ova", "engine": "turbo", "lora": "zimage/sk_anime_style_v1.0.safetensors",
-              "lora_scale": 0.7, "count": 4, "keep_sfw": true},
+ "defaults": {
+  "category": "heroine",
+  "style": "ova",
+  "engine": "turbo",
+  "lora": "zimage/sk_anime_style_v1.0.safetensors",
+  "lora_scale": 0.7,
+  "count": 4,
+  "keep_sfw": true
+ },
  "engines": {
-  "turbo": {"label": "Z-Image Turbo (fast, recommended)", "exe": ".venvs/images/bin/mflux-generate-z-image-turbo",
-            "model": "models/modelscope/Z-Image-Turbo", "base": "z-image-turbo", "steps": 9, "guidance": null,
-            "lora_dir": "zimage", "persistent": "turbo"},
-  "zbase": {"label": "Z-Image base (slower, more varied)", "exe": ".venvs/images/bin/mflux-generate-z-image",
-            "model": "models/modelscope/Z-Image", "base": "z-image", "steps": 30, "guidance": 4.0,
-            "lora_dir": "zimage", "persistent": "zbase"},
-  "qwen": {"label": "Qwen-Image 2512 (best text in images; never picked for characters)",
-           "exe": ".venvs/images/bin/mflux-generate-qwen", "model": "models/modelscope/Qwen-Image-2512",
-           "base": "qwen-image", "steps": 30, "guidance": 4.0, "lora_dir": "qwen", "persistent": null}
+  "turbo": {
+   "label": "Z-Image Turbo (fast, recommended)",
+   "exe": ".venvs/images/bin/mflux-generate-z-image-turbo",
+   "model": "models/modelscope/Z-Image-Turbo",
+   "base": "z-image-turbo",
+   "steps": 9,
+   "guidance": null,
+   "lora_dir": "zimage",
+   "persistent": "turbo"
+  },
+  "zbase": {
+   "label": "Z-Image base (slower, more varied)",
+   "exe": ".venvs/images/bin/mflux-generate-z-image",
+   "model": "models/modelscope/Z-Image",
+   "base": "z-image",
+   "steps": 30,
+   "guidance": 4.0,
+   "lora_dir": "zimage",
+   "persistent": "zbase"
+  },
+  "qwen": {
+   "label": "Qwen-Image 2512 (best text in images; never picked for characters)",
+   "exe": ".venvs/images/bin/mflux-generate-qwen",
+   "model": "models/modelscope/Qwen-Image-2512",
+   "base": "qwen-image",
+   "steps": 30,
+   "guidance": 4.0,
+   "lora_dir": "qwen",
+   "persistent": null
+  }
  },
  "styles": {
-  "ova": {"label": "90s OVA (your top pick)", "text": "1990s anime OVA style, hand-painted cels, soft film grain"},
-  "ova2": {"label": "Late-90s anime film, neon night", "text": "late-1990s anime film key art, painted cels, muted neon night palette"},
-  "marker": {"label": "Marker concept art", "text": "professional game concept art, marker and gouache rendering"},
-  "cel": {"label": "Clean cel / toon-shader friendly", "text": "cel-shaded anime game art, clean bold lineart, flat colour regions, crisp"},
-  "jrpg": {"label": "JRPG CG render", "text": "semi-realistic JRPG CG render, soft rim light, detailed materials"},
-  "ps2": {"label": "PS2-era game render", "text": "early-2000s PlayStation 2 game character render, low-poly, painted textures"},
-  "none": {"label": "No style line (write your own)", "text": ""}
+  "ova": {
+   "label": "90s OVA (your top pick)",
+   "text": "1990s anime OVA style, hand-painted cels, soft film grain"
+  },
+  "ova2": {
+   "label": "Late-90s anime film, neon night",
+   "text": "late-1990s anime film key art, painted cels, muted neon night palette"
+  },
+  "marker": {
+   "label": "Marker concept art",
+   "text": "professional game concept art, marker and gouache rendering"
+  },
+  "cel": {
+   "label": "Clean cel / toon-shader friendly",
+   "text": "cel-shaded anime game art, clean bold lineart, flat colour regions, crisp"
+  },
+  "jrpg": {
+   "label": "JRPG CG render",
+   "text": "semi-realistic JRPG CG render, soft rim light, detailed materials"
+  },
+  "ps2": {
+   "label": "PS2-era game render",
+   "text": "early-2000s PlayStation 2 game character render, low-poly, painted textures"
+  },
+  "none": {
+   "label": "No style line (write your own)",
+   "text": ""
+  }
  },
- "sizes": {"portrait": [832, 1248], "landscape": [1248, 832], "square": [1024, 1024], "wide": [1536, 640]},
+ "sizes": {
+  "portrait": [
+   832,
+   1248
+  ],
+  "landscape": [
+   1248,
+   832
+  ],
+  "square": [
+   1024,
+   1024
+  ],
+  "wide": [
+   1536,
+   640
+  ]
+ },
  "categories": {
-  "heroine": {"label": "Heroine (playable)", "size": "portrait",
-              "template": "original adult anime heroine, mature feminine woman in her late twenties, playable action character, {x}",
-              "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
-              "example": "elegant heiress in a slit evening gown and boots"},
-  "npc": {"label": "City NPC", "size": "portrait",
-          "template": "original adult anime woman, mature feminine woman in her late twenties, friendly city NPC, {x}",
-          "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
-          "example": "noodle stall cook with an apron"},
-  "mob": {"label": "Enemy grunt", "size": "portrait", "template": "enemy grunt for an action game, {x}",
-          "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
-          "example": "punk gang member with a bat"},
-  "boss": {"label": "Boss", "size": "portrait", "template": "imposing boss character for an action game, {x}",
-           "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
-           "example": "yakuza boss in a white suit with a giant cyber arm"},
-  "turnaround": {"label": "Character turnaround sheet", "size": "wide",
-                 "template": "character turnaround reference sheet of the same original adult anime woman, {x}",
-                 "tail": "front view, side view and back view standing side by side, A-pose, full body, plain light grey background",
-                 "example": "short black bob, black high-collar long dress with a slit, black boots"},
-  "street": {"label": "Level view (side-scroller)", "size": "landscape",
-             "template": "side-scrolling game level view of a rain-soaked neon city street at night, {x}", "tail": "",
-             "example": "narrow alley with hanging signs and steam vents"},
-  "background": {"label": "Distant background painting", "size": "landscape",
-                 "template": "distant background painting for a 2.5D game, no characters, {x}", "tail": "",
-                 "example": "megacity skyline at night with fog"},
-  "prop": {"label": "Prop / object", "size": "square", "template": "game prop, {x}",
-           "tail": "single object, centred, plain light grey background, no scenery", "example": "vending machine with glowing panel"},
-  "pickup": {"label": "Pickup / icon / FX", "size": "square", "template": "game pickup or effect icon, {x}",
-             "tail": "single object, centred, plain light grey background, no scenery", "example": "energy cell with cyan glow"},
-  "free": {"label": "Free prompt (only your words)", "size": "portrait", "template": "{x}", "tail": "", "example": ""}
+  "heroine": {
+   "label": "Heroine (playable)",
+   "size": "portrait",
+   "template": "original adult anime heroine, mature feminine woman in her late twenties, playable action character, {x}",
+   "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
+   "example": "elegant heiress in a slit evening gown and boots"
+  },
+  "npc": {
+   "label": "City NPC",
+   "size": "portrait",
+   "template": "original adult anime woman, mature feminine woman in her late twenties, friendly city NPC, {x}",
+   "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
+   "example": "noodle stall cook with an apron"
+  },
+  "mob": {
+   "label": "Enemy grunt",
+   "size": "portrait",
+   "template": "enemy grunt for an action game, {x}",
+   "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
+   "example": "punk gang member with a bat"
+  },
+  "boss": {
+   "label": "Boss",
+   "size": "portrait",
+   "template": "imposing boss character for an action game, {x}",
+   "tail": "full body from head to feet, standing, front view, plain light grey background, single character",
+   "example": "yakuza boss in a white suit with a giant cyber arm"
+  },
+  "turnaround": {
+   "label": "Character turnaround sheet",
+   "size": "wide",
+   "template": "character turnaround reference sheet of the same original adult anime woman, {x}",
+   "tail": "front view, side view and back view standing side by side, A-pose, full body, plain light grey background",
+   "example": "short black bob, black high-collar long dress with a slit, black boots"
+  },
+  "street": {
+   "label": "Level view (side-scroller)",
+   "size": "landscape",
+   "template": "side-scrolling game level view of a rain-soaked neon city street at night, {x}",
+   "tail": "",
+   "example": "narrow alley with hanging signs and steam vents"
+  },
+  "background": {
+   "label": "Distant background painting",
+   "size": "landscape",
+   "template": "distant background painting for a 2.5D game, no characters, {x}",
+   "tail": "",
+   "example": "megacity skyline at night with fog"
+  },
+  "prop": {
+   "label": "Prop / object",
+   "size": "square",
+   "template": "game prop, {x}",
+   "tail": "single object, centred, plain light grey background, no scenery",
+   "example": "vending machine with glowing panel"
+  },
+  "pickup": {
+   "label": "Pickup / icon / FX",
+   "size": "square",
+   "template": "game pickup or effect icon, {x}",
+   "tail": "single object, centred, plain light grey background, no scenery",
+   "example": "energy cell with cyan glow"
+  },
+  "free": {
+   "label": "Free prompt (only your words)",
+   "size": "portrait",
+   "template": "{x}",
+   "tail": "",
+   "example": ""
+  }
  },
  "negative_base": "blurry, lowres, deformed hands, extra limbs, extra fingers, cropped, text, watermark, logo",
  "negative_always": "child, loli, underage",
- "negative_sfw": "nsfw, nude",
- "motion_examples": [
-  "A woman walks forward at an easy pace, arms swinging naturally at her sides away from her hips.",
-  "A person runs forward at a steady pace, elbows bent, arms swinging forward and back beside the body.",
-  "A person stands relaxed in place, shifting weight slightly from one leg to the other, arms loose at the sides.",
-  "A woman jumps forward over a gap, tucks her knees, and lands in a crouch."
- ]
+ "negative_sfw": "nsfw, nude"
 }

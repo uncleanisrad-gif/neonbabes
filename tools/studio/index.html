@@ -29,8 +29,7 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
 </style></head><body>
 <header><h1>Neon Studio</h1>
 <button class="tab on" data-p="create">Create</button><button class="tab" data-p="edit">Edit</button>
-<button class="tab" data-p="cutout">Cut out</button><button class="tab" data-p="threed">Image → 3D</button>
-<button class="tab" data-p="motion">Motion</button><button class="tab" data-p="prefs">Preferences &amp; tips</button>
+<button class="tab" data-p="cutout">Cut out</button><button class="tab" data-p="prefs">Preferences &amp; tips</button>
 <span id="qbadge"></span></header>
 <main>
 <div>
@@ -73,23 +72,6 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
  <div class="drop" id="cutdrop">Drop / click an image<input type="file" accept="image/*" hidden></div>
  <button class="go" id="cgen">Cut out</button>
 </div>
-<!-- 3D -->
-<div class="page panel" id="threed">
- <p class="hint">Turn a single full-body picture (front view, plain background) into a 3D mesh (.glb). Opens in Blender, Preview or Godot.</p>
- <div class="drop" id="threeddrop">Drop / click an image<input type="file" accept="image/*" hidden></div>
- <label>Engine</label><select id="engine3d"><option value="hunyuan">Hunyuan3D 2 mini-turbo (fast shape; your approved clay shape came from this)</option>
- <option value="trellis2">TRELLIS.2 (detailed shape, slower)</option></select>
- <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="paint" style="width:auto"> Also paint a texture (Hunyuan; you rejected its paint for heroines, OK for props)</label>
- <label>Seed</label><input id="tseed" placeholder="random">
- <button class="go" id="tgen">Make 3D</button><div class="hint">Shape: 2–6 min. With paint: +10–15 min.</div>
-</div>
-<!-- MOTION -->
-<div class="page panel" id="motion">
- <p class="hint">Text → body motion (HY-Motion 1.0). Output is motion data (.npz, SMPL-X skeleton); putting it on a heroine is a Blender retarget step (ask Claude once, then it's scripted).</p>
- <label>Describe the motion</label><textarea id="mtext"></textarea><div id="mex"></div>
- <div class="row"><div><label>Seconds</label><input id="msec" type="number" value="4" step="0.5" min="1" max="10"></div><div><label>Takes</label><input id="mtakes" type="number" value="2" min="1" max="4"></div></div>
- <button class="go" id="mgen">Make motion</button>
-</div>
 <!-- PREFS -->
 <div class="page panel pref" id="prefs"><div id="prefbody">loading…</div></div>
 <div class="panel" style="margin-top:16px"><b>Queue</b> <button class="small" onclick="api('/api/unload',{})">free GPU memory</button>
@@ -98,8 +80,7 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
 </div>
 <div class="panel"><div class="filter"><b style="margin-right:8px">Gallery</b>
  <button class="small" data-f="all">all</button><button class="small" data-f="star">★ starred</button>
- <button class="small" data-f="image">images</button><button class="small" data-f="edit">edits</button><button class="small" data-f="cutout">cut-outs</button>
- <button class="small" data-f="3d">3D</button><button class="small" data-f="motion">motion</button></div>
+ <button class="small" data-f="image">images</button><button class="small" data-f="edit">edits</button><button class="small" data-f="cutout">cut-outs</button></div>
  <div class="grid" id="gallery"></div></div>
 </main>
 <div id="lightbox" onclick="this.style.display='none'"><img><div class="meta"></div></div>
@@ -116,8 +97,7 @@ async function init(){
  $('category').value=d.category;$('style').value=d.style;$('engine').value=d.engine;$('lora_scale').value=d.lora_scale;
  $('count').value=d.count;$('keep_sfw').checked=d.keep_sfw;$('negative').value=CFG.negative_base;
  c._loras=c.loras;window.LORAS=c.loras;fillLoras();$('lora').value=d.lora;onCat();
- $('mex').innerHTML=CFG.motion_examples.map(m=>`<button class="small" style="margin:3px 3px 0 0">${m.slice(0,48)}…</button>`).join('');
- [...$('mex').children].forEach((b,i)=>b.onclick=()=>$('mtext').value=CFG.motion_examples[i]);$('mtext').value=CFG.motion_examples[0];
+
  prefs();refresh();setInterval(refresh,3000)}
 function fillLoras(){const fam=CFG.engines[$('engine').value].lora_dir,cur=$('lora').value;
  $('lora').innerHTML='<option value="">none</option>'+LORAS.filter(l=>l.startsWith(fam+'/')).map(l=>`<option value="${l}">${l.split('/')[1].replace('.safetensors','')}</option>`).join('');
@@ -138,14 +118,11 @@ function dropper(id,cb){const d=$(id),inp=d.querySelector('input');d.onclick=e=>
 function showIn(id,p,txt){const d=$(id);d.firstChild.textContent=p?'':txt;d.querySelectorAll('img').forEach(i=>i.remove());if(p){const i=new Image();i.src=fileURL(p);d.appendChild(i)}}
 function setInit(p){INIT=p;$('initrow').style.display=p?'flex':'none';showIn('initdrop',p,'Drop / click to choose an image')}
 function setEdit(p){EDITIMG=p;showIn('editdrop',p,'Drop / click an image')}function setCut(p){CUTIMG=p;showIn('cutdrop',p,'Drop / click an image')}
-function setTD(p){TDIMG=p;showIn('threeddrop',p,'Drop / click an image')}
-dropper('initdrop',setInit);dropper('editdrop',setEdit);dropper('cutdrop',setCut);dropper('threeddrop',setTD);
+dropper('initdrop',setInit);dropper('editdrop',setEdit);dropper('cutdrop',setCut);
 async function submit(kind,s){if(!s)return;await api('/api/submit',{kind,settings:s});refresh()}
 $('gen').onclick=()=>submit('image',settings());
 $('egen').onclick=()=>EDITIMG&&$('instruction').value?submit('edit',{image:EDITIMG,instruction:$('instruction').value,steps:+$('esteps').value,seed:$('eseed').value}):alert('Pick an image and write an instruction');
 $('cgen').onclick=()=>CUTIMG?submit('cutout',{image:CUTIMG}):alert('Pick an image');
-$('tgen').onclick=()=>TDIMG?submit('3d',{image:TDIMG,engine3d:$('engine3d').value,paint:$('paint').checked,seed:$('tseed').value}):alert('Pick an image');
-$('mgen').onclick=()=>submit('motion',{text:$('mtext').value,seconds:+$('msec').value,takes:+$('mtakes').value});
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;draw()});
 async function refresh(){const [j,g]=await Promise.all([api('/api/jobs'),api('/api/gallery')]);
  const act=j.filter(x=>x.status=='queued'||x.status=='running').length;$('qbadge').textContent=act?`${act} job(s) working…`:'idle';
@@ -159,7 +136,7 @@ function draw(){const g=GAL.filter(x=>FILTER=='all'||(FILTER=='star'?x.starred:x
   <button class="star" data-s="${i}">${x.starred?'★':'☆'}</button>
   <div class="cap">${(m.prompt||m.instruction||m.text||m.source||'').slice(0,140)}</div><div class="bar">
   ${m.kind=='image'?`<button class="small" data-a="remix" data-i="${i}">remix</button><button class="small" data-a="vary" data-i="${i}">same seed</button>`:''}
-  ${img&&x.path.match(/\.png$/)?`<button class="small" data-a="edit" data-i="${i}">edit</button><button class="small" data-a="i2i" data-i="${i}">img2img</button><button class="small" data-a="cut" data-i="${i}">cut out</button><button class="small" data-a="3d" data-i="${i}">→3D</button>`:''}
+  ${img&&x.path.match(/\.png$/)?`<button class="small" data-a="edit" data-i="${i}">edit</button><button class="small" data-a="i2i" data-i="${i}">img2img</button><button class="small" data-a="cut" data-i="${i}">cut out</button>`:''}
   <button class="small" data-a="reveal" data-i="${i}">Finder</button></div></div>`}).join('');
  $('gallery').querySelectorAll('img').forEach(im=>im.onclick=()=>{const x=g[im.dataset.i];const lb=$('lightbox');lb.querySelector('img').src=im.src;
   lb.querySelector('.meta').textContent=JSON.stringify(x.meta,null,1).slice(0,1500);lb.style.display='flex'});
@@ -169,8 +146,7 @@ function tab(p){document.querySelector(`.tab[data-p="${p}"]`).click()}
 function act(a,x){const s=(x.meta||{}).settings||{};
  if(a=='remix'||a=='vary'){tab('create');for(const k of['category','subject','style','extra','engine','lora','lora_scale','negative'])if(s[k]!==undefined)$(k).value=s[k];
   fillLoras();if(s.lora)$('lora').value=s.lora;$('seed').value=a=='vary'?x.meta.seed:'';$('count').value=a=='vary'?1:CFG.defaults.count;prompt()}
- if(a=='edit'){tab('edit');setEdit(x.path)}if(a=='i2i'){tab('create');setInit(x.path)}if(a=='cut'){tab('cutout');setCut(x.path)}
- if(a=='3d'){tab('threed');setTD(x.path)}if(a=='reveal')api('/api/reveal',{path:x.path})}
+ if(a=='edit'){tab('edit');setEdit(x.path)}if(a=='i2i'){tab('create');setInit(x.path)}if(a=='cut'){tab('cutout');setCut(x.path)}if(a=='reveal')api('/api/reveal',{path:x.path})}
 function prefs(){const P=CFG.preferences_note||'';$('prefbody').innerHTML=document.getElementById('preftext').innerHTML}
 init();
 </script>
@@ -187,7 +163,7 @@ init();
 <ul>
 <li>Keep sizes near 1 megapixel (the presets). 512×768 gives blotchy faces.</li>
 <li>Keep the style line short. Long stacked style words made legs cross and poses stiff.</li>
-<li>For 3D, generate a <b>front view on plain grey</b> (Heroine / NPC presets already do), then <b>Cut out</b>, then <b>Image → 3D</b>.</li>
+<li>For anything going to 3D (done with Claude + Blender), generate a <b>front view on plain grey</b> (Heroine / NPC presets already do) and <b>Cut out</b>.</li>
 <li>Same seed + same settings = the same picture. Use "same seed" to vary only the wording.</li>
 <li>LoRA strength 0.5–0.9. Above 1.0 it usually breaks anatomy.</li>
 <li>Z-Image Turbo ignores "Avoid"; write what you <i>want</i> instead.</li>

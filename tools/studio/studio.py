@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Neon Studio: a local web app for generating characters, backgrounds, props, edits, 3D shapes and motions with
-the models already on this Mac, without going through Claude.
+the 2D image models already on this Mac (3D and motion are done with Claude + Blender), without going through Claude.
 
     python3 tools/studio/studio.py            (or double-click "Neon Studio.command" in the project folder)
     then open http://127.0.0.1:7860
@@ -36,8 +36,6 @@ OUT = ROOT / "reports/studio"
 OUT.mkdir(parents=True, exist_ok=True)
 PY_IMAGES = AI / ".venvs/images/bin/python"
 PY_HY = AI / "external/hunyuan3d-mlx/.venv/bin/python"
-PY_MOTION = AI / ".venvs/motion/bin/python"
-BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
 PORT = int(os.environ.get("STUDIO_PORT", "7860"))
 IDLE_UNLOAD = 600
 
@@ -271,76 +269,7 @@ def job_cutout(job):
     job["outputs"].append(str(out.relative_to(ROOT)))
 
 
-def job_3d(job):
-    s = job["settings"]
-    src = ROOT / s["image"]
-    with LOCK:
-        ZW.stop()
-    t0 = time.time()
-    if s.get("engine3d") == "trellis2":
-        work = new_name("trellis2", "")
-        work.mkdir()
-        argv = [sys.executable, ROOT / "tools/characters/trellis2_shape.py", work, src]
-        job["log"].append("TRELLIS.2 shape (several minutes)")
-        job["log"].append("$ trellis2_shape.py")
-        r = subprocess.run([str(a) for a in argv], cwd=ROOT, env=env(), capture_output=True, text=True, timeout=7200)
-        if r.returncode != 0:
-            raise RuntimeError(r.stderr[-1500:])
-        glbs = sorted(work.rglob("*.glb"))
-        if not glbs:
-            raise RuntimeError("TRELLIS.2 produced no mesh")
-        out = glbs[0]
-    else:
-        out = new_name("hunyuan", ".glb")
-        cut = new_name("cutout", ".png")
-        run_cmd(job, [PY_HY, ROOT / "tools/characters/rembg_cut.py", src, cut], AI / "external/hunyuan3d-mlx")
-        hy = AI / "external/hunyuan3d-mlx"
-        seed = int(s.get("seed") or random.randrange(1, 2**31))
-        shape = out if not s.get("paint") else new_name("hunyuan_shape", ".glb")
-        run_cmd(job, [PY_HY, "main.py", "--seed", seed, "shape", "--image", cut, "--shape-preset",
-                      s.get("preset", "mini-turbo"), "--output", shape], hy)
-        if s.get("paint"):
-            run_cmd(job, [PY_HY, "main.py", "--seed", seed, "paint", "--image", cut, "--mesh", shape,
-                          "--paint-preset", "2.0-turbo", "--paint-diffusion-backend", "mlx",
-                          "--paint-texture-size", 1024, "--output", out], hy)
-    sidecar(out, {"kind": "3d", "source": s["image"], "settings": s, "seconds": round(time.time() - t0, 1)})
-    job["outputs"].append(str(out.relative_to(ROOT)))
-    # a quick turntable still so the gallery can show something
-    prev = Path(str(out) + ".preview.png")
-    try:
-        subprocess.run([BLENDER, "-b", "--factory-startup", "--python", str(HERE / "glb_preview.py"), "--", str(out),
-                        str(prev)], capture_output=True, timeout=300)
-    except Exception:
-        pass
-
-
-def job_motion(job):
-    s = job["settings"]
-    frames = int(float(s.get("seconds", 4)) * 30)
-    work = new_name("motion", "")
-    (work / "prompts").mkdir(parents=True)
-    text = re.sub(r"[#\n]", " ", s["text"]).strip()
-    (work / "prompts/p.txt").write_text(f"{text}#{frames}#1\n")
-    with LOCK:
-        ZW.stop()
-    hm = AI / "external/hy-motion"
-    try:
-        run_cmd(job, [PY_MOTION, "local_infer.py", "--model_path", "ckpts/tencent/HY-Motion-1.0", "--input_text_dir",
-                      work / "prompts", "--output_dir", work, "--disable_rewrite", "--disable_duration_est",
-                      "--num_seeds", int(s.get("takes", 2))], hm)
-    except RuntimeError as e:
-        if not list(work.glob("*.npz")):  # its HTML preview step can fail after the motion is saved
-            raise e
-    npz = sorted(work.glob("*.npz"))
-    if not npz:
-        raise RuntimeError("no motion was produced")
-    for f in npz:
-        sidecar(f, {"kind": "motion", "text": text, "frames": frames})
-        job["outputs"].append(str(f.relative_to(ROOT)))
-    job["log"].append("motion data saved (.npz, SMPL-X 52-joint). Retargeting onto a heroine is a Blender step.")
-
-
-KINDS = {"image": job_image, "edit": job_edit, "cutout": job_cutout, "3d": job_3d, "motion": job_motion}
+KINDS = {"image": job_image, "edit": job_edit, "cutout": job_cutout}
 
 
 def worker():
@@ -364,7 +293,7 @@ def worker():
 def gallery(limit=400):
     items = []
     for f in sorted(OUT.rglob("*"), key=lambda p: p.stat().st_mtime, reverse=True):
-        if f.suffix.lower() not in (".png", ".jpg", ".glb", ".npz") or f.name.endswith(".preview.png"):
+        if f.suffix.lower() not in (".png", ".jpg"):
             continue
         meta = {}
         side = Path(str(f) + ".json")

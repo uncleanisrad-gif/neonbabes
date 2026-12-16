@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Neon Studio</title>
+<style>
+:root{--bg:#121218;--panel:#1d1d26;--line:#2e2e3b;--text:#e4e4ec;--dim:#9a9aae;--acc:#ff4fa3;--acc2:#4fd8ff;--ok:#5fd38d;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system;background:var(--bg);color:var(--text)}
+header{display:flex;gap:4px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:17px;margin:0 18px 0 0;color:var(--acc)}
+.tab{background:none;border:0;color:var(--dim);padding:8px 12px;border-radius:7px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--panel);color:var(--text)}#qbadge{margin-left:auto;color:var(--dim)}
+main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px}
+.panel{background:var(--panel);border-radius:10px;padding:14px}.page{display:none}.page.on{display:block}
+label{display:block;color:var(--dim);font-size:12px;margin:10px 0 3px}
+input,select,textarea{width:100%;background:#14141b;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit}
+textarea{min-height:64px;resize:vertical}.row{display:flex;gap:8px}.row>*{flex:1}
+button.go{width:100%;margin-top:14px;padding:11px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12px}
+.hint{color:var(--dim);font-size:12px;margin-top:4px}.preview{font-size:12px;color:#c9c9d8;background:#14141b;border-radius:6px;padding:8px;margin-top:6px;white-space:pre-wrap}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--dim);cursor:pointer}
+.drop img{max-width:100%;max-height:220px;display:block;margin:6px auto 0;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:#14141b;border-radius:8px;overflow:hidden;position:relative}.card img{width:100%;display:block;cursor:zoom-in;background:#0c0c10}
+.card .bar{display:flex;gap:4px;padding:6px;flex-wrap:wrap}.card .cap{font-size:11px;color:var(--dim);padding:0 6px 6px;max-height:44px;overflow:hidden}
+.star{position:absolute;top:6px;right:6px;background:#000a;border:0;color:#ffc94d;font-size:18px;border-radius:6px;cursor:pointer;padding:1px 6px}
+.job{border-bottom:1px solid var(--line);padding:8px 0}.job .st{font-weight:600}.st.done{color:var(--ok)}.st.failed{color:var(--bad)}.st.running{color:var(--acc2)}
+.log{font:11px ui-monospace,monospace;color:var(--dim);white-space:pre-wrap;max-height:110px;overflow:auto}
+#lightbox{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:8px}
+#lightbox img{max-width:94vw;max-height:86vh}#lightbox .meta{max-width:90vw;color:#ccc;font-size:12px;white-space:pre-wrap}
+.pref h3{margin:16px 0 6px;color:var(--acc2)}.pref td{padding:3px 10px 3px 0;vertical-align:top}.filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+</style></head><body>
+<header><h1>Neon Studio</h1>
+<button class="tab on" data-p="create">Create</button><button class="tab" data-p="edit">Edit</button>
+<button class="tab" data-p="cutout">Cut out</button><button class="tab" data-p="threed">Image → 3D</button>
+<button class="tab" data-p="motion">Motion</button><button class="tab" data-p="prefs">Preferences &amp; tips</button>
+<span id="qbadge"></span></header>
+<main>
+<div>
+<!-- CREATE -->
+<div class="page panel on" id="create">
+ <label>What to make</label><select id="category"></select>
+ <label>Describe it</label><textarea id="subject" placeholder="e.g. elegant heiress in a slit evening gown and boots"></textarea>
+ <div class="hint" id="example"></div>
+ <label>Style</label><select id="style"></select>
+ <label>Extra details (optional: colours, mood, pose)</label><input id="extra" placeholder="e.g. crimson and black palette, confident smile">
+ <div class="row"><div><label>Model</label><select id="engine"></select></div>
+  <div><label>Size</label><select id="size"></select></div></div>
+ <div class="row"><div><label>LoRA (style add-on)</label><select id="lora"></select></div>
+  <div style="flex:.45"><label>LoRA strength</label><input id="lora_scale" type="number" step="0.05" min="0" max="1.5"></div></div>
+ <div class="row"><div><label>How many</label><input id="count" type="number" min="1" max="32"></div>
+  <div><label>Seed (blank = random)</label><input id="seed" placeholder="random"></div>
+  <div><label>Steps (blank = default)</label><input id="steps" placeholder="auto"></div></div>
+ <label>Avoid (negative prompt; used by Z-Image base and Qwen)</label><input id="negative">
+ <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="keep_sfw" style="width:auto"> Keep it safe-for-work (adds "nsfw, nude" to Avoid)</label>
+ <label>Start from an image (optional, img2img)</label>
+ <div class="drop" id="initdrop">Drop / click to choose an image<input type="file" accept="image/*" hidden></div>
+ <div class="row" id="initrow" style="display:none"><div><label>How much to change it (0.2 small – 0.9 a lot)</label><input id="init_strength" type="number" step="0.05" value="0.6"></div>
+  <div style="flex:.4"><label>&nbsp;</label><button class="small" onclick="setInit('')">remove image</button></div></div>
+ <label>Final prompt <button class="small" id="editprompt">edit by hand</button></label>
+ <div class="preview" id="pprev"></div><textarea id="prompt_override" style="display:none"></textarea>
+ <button class="go" id="gen">Generate</button>
+ <div class="hint">First image loads the model (~20–40 s); the rest take ~10–20 s each on Turbo.</div>
+</div>
+<!-- EDIT -->
+<div class="page panel" id="edit">
+ <p class="hint">Change an existing picture with words (Qwen-Image-Edit 2511): "make her hair silver", "turn her to face left", "remove the background", "same woman, back view".</p>
+ <div class="drop" id="editdrop">Drop / click an image (or use "Edit" on any gallery picture)<input type="file" accept="image/*" hidden></div>
+ <label>Instruction</label><textarea id="instruction" placeholder="make the dress dark red, keep everything else the same"></textarea>
+ <div class="row"><div><label>Steps</label><input id="esteps" type="number" value="30"></div><div><label>Seed</label><input id="eseed" placeholder="random"></div></div>
+ <button class="go" id="egen">Edit image</button><div class="hint">Slow model: about 2–4 minutes per edit.</div>
+</div>
+<!-- CUTOUT -->
+<div class="page panel" id="cutout">
+ <p class="hint">Remove the background (transparent PNG). Good before Image → 3D.</p>
+ <div class="drop" id="cutdrop">Drop / click an image<input type="file" accept="image/*" hidden></div>
+ <button class="go" id="cgen">Cut out</button>
+</div>
+<!-- 3D -->
+<div class="page panel" id="threed">
+ <p class="hint">Turn a single full-body picture (front view, plain background) into a 3D mesh (.glb). Opens in Blender, Preview or Godot.</p>
+ <div class="drop" id="threeddrop">Drop / click an image<input type="file" accept="image/*" hidden></div>
+ <label>Engine</label><select id="engine3d"><option value="hunyuan">Hunyuan3D 2 mini-turbo (fast shape; your approved clay shape came from this)</option>
+ <option value="trellis2">TRELLIS.2 (detailed shape, slower)</option></select>
+ <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="paint" style="width:auto"> Also paint a texture (Hunyuan; you rejected its paint for heroines, OK for props)</label>
+ <label>Seed</label><input id="tseed" placeholder="random">
+ <button class="go" id="tgen">Make 3D</button><div class="hint">Shape: 2–6 min. With paint: +10–15 min.</div>
+</div>
+<!-- MOTION -->
+<div class="page panel" id="motion">
+ <p class="hint">Text → body motion (HY-Motion 1.0). Output is motion data (.npz, SMPL-X skeleton); putting it on a heroine is a Blender retarget step (ask Claude once, then it's scripted).</p>
+ <label>Describe the motion</label><textarea id="mtext"></textarea><div id="mex"></div>
+ <div class="row"><div><label>Seconds</label><input id="msec" type="number" value="4" step="0.5" min="1" max="10"></div><div><label>Takes</label><input id="mtakes" type="number" value="2" min="1" max="4"></div></div>
+ <button class="go" id="mgen">Make motion</button>
+</div>
+<!-- PREFS -->
+<div class="page panel pref" id="prefs"><div id="prefbody">loading…</div></div>
+<div class="panel" style="margin-top:16px"><b>Queue</b> <button class="small" onclick="api('/api/unload',{})">free GPU memory</button>
+ <button class="small" onclick="api('/api/open_folder',{})">open output folder</button>
+ <button class="small" onclick="api('/api/import_loras',{}).then(r=>{alert(r.moved.length?'Imported:\n'+r.moved.join('\n'):'No new LoRA files in Downloads');location.reload()})">Import LoRAs from Downloads</button><div id="jobs"></div></div>
+</div>
+<div class="panel"><div class="filter"><b style="margin-right:8px">Gallery</b>
+ <button class="small" data-f="all">all</button><button class="small" data-f="star">★ starred</button>
+ <button class="small" data-f="image">images</button><button class="small" data-f="edit">edits</button><button class="small" data-f="cutout">cut-outs</button>
+ <button class="small" data-f="3d">3D</button><button class="small" data-f="motion">motion</button></div>
+ <div class="grid" id="gallery"></div></div>
+</main>
+<div id="lightbox" onclick="this.style.display='none'"><img><div class="meta"></div></div>
+<script>
+const $=id=>document.getElementById(id);let CFG,GAL=[],FILTER='all',INIT='',EDITIMG='',CUTIMG='',TDIMG='';
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',body:JSON.stringify(b)});return r.json()}
+const fileURL=p=>'/file?p='+encodeURIComponent(p);
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.page').forEach(x=>x.classList.remove('on'));t.classList.add('on');$(t.dataset.p).classList.add('on')});
+function opts(sel,obj,lab){sel.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}">${lab(k,v)}</option>`).join('')}
+async function init(){
+ const c=await api('/api/config');CFG=c.presets;const d=CFG.defaults;
+ opts($('category'),CFG.categories,(k,v)=>v.label);opts($('style'),CFG.styles,(k,v)=>v.label);
+ opts($('engine'),CFG.engines,(k,v)=>v.label);opts($('size'),CFG.sizes,(k,v)=>`${k} ${v[0]}×${v[1]}`);
+ $('category').value=d.category;$('style').value=d.style;$('engine').value=d.engine;$('lora_scale').value=d.lora_scale;
+ $('count').value=d.count;$('keep_sfw').checked=d.keep_sfw;$('negative').value=CFG.negative_base;
+ c._loras=c.loras;window.LORAS=c.loras;fillLoras();$('lora').value=d.lora;onCat();
+ $('mex').innerHTML=CFG.motion_examples.map(m=>`<button class="small" style="margin:3px 3px 0 0">${m.slice(0,48)}…</button>`).join('');
+ [...$('mex').children].forEach((b,i)=>b.onclick=()=>$('mtext').value=CFG.motion_examples[i]);$('mtext').value=CFG.motion_examples[0];
+ prefs();refresh();setInterval(refresh,3000)}
+function fillLoras(){const fam=CFG.engines[$('engine').value].lora_dir,cur=$('lora').value;
+ $('lora').innerHTML='<option value="">none</option>'+LORAS.filter(l=>l.startsWith(fam+'/')).map(l=>`<option value="${l}">${l.split('/')[1].replace('.safetensors','')}</option>`).join('');
+ if([...$('lora').options].some(o=>o.value==cur))$('lora').value=cur}
+function onCat(){const c=CFG.categories[$('category').value];$('size').value=c.size;$('example').textContent=c.example?'Example: '+c.example:'';prompt()}
+$('category').onchange=onCat;$('engine').onchange=()=>{fillLoras();prompt()};
+function settings(){return{category:$('category').value,subject:$('subject').value,style:$('style').value,extra:$('extra').value,
+ engine:$('engine').value,size:CFG.sizes[$('size').value],lora:$('lora').value,lora_scale:+$('lora_scale').value,count:+$('count').value,
+ seed:$('seed').value,steps:$('steps').value,negative:$('negative').value,keep_sfw:$('keep_sfw').checked,
+ prompt_override:$('prompt_override').style.display=='none'?'':$('prompt_override').value,init_image:INIT,init_strength:+$('init_strength').value}}
+let pt;function prompt(){clearTimeout(pt);pt=setTimeout(async()=>{const r=await api('/api/prompt?s='+encodeURIComponent(JSON.stringify(settings())));
+ $('pprev').textContent=r.prompt+'\n\nAvoid: '+r.negative;if($('prompt_override').style.display=='none')$('prompt_override').value=r.prompt},250)}
+['subject','style','extra','negative','keep_sfw'].forEach(i=>$(i).addEventListener('input',prompt));$('style').onchange=prompt;
+$('editprompt').onclick=()=>{const t=$('prompt_override'),on=t.style.display=='none';t.style.display=on?'block':'none';$('pprev').style.display=on?'none':'block';$('editprompt').textContent=on?'back to automatic':'edit by hand';prompt()};
+function dropper(id,cb){const d=$(id),inp=d.querySelector('input');d.onclick=e=>{if(e.target.tagName!='BUTTON')inp.click()};
+ const up=async f=>{const r=await fetch('/api/upload',{method:'POST',headers:{'X-Filename':f.name},body:f});cb((await r.json()).path)};
+ inp.onchange=()=>inp.files[0]&&up(inp.files[0]);d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&up(e.dataTransfer.files[0])}}
+function showIn(id,p,txt){const d=$(id);d.firstChild.textContent=p?'':txt;d.querySelectorAll('img').forEach(i=>i.remove());if(p){const i=new Image();i.src=fileURL(p);d.appendChild(i)}}
+function setInit(p){INIT=p;$('initrow').style.display=p?'flex':'none';showIn('initdrop',p,'Drop / click to choose an image')}
+function setEdit(p){EDITIMG=p;showIn('editdrop',p,'Drop / click an image')}function setCut(p){CUTIMG=p;showIn('cutdrop',p,'Drop / click an image')}
+function setTD(p){TDIMG=p;showIn('threeddrop',p,'Drop / click an image')}
+dropper('initdrop',setInit);dropper('editdrop',setEdit);dropper('cutdrop',setCut);dropper('threeddrop',setTD);
+async function submit(kind,s){if(!s)return;await api('/api/submit',{kind,settings:s});refresh()}
+$('gen').onclick=()=>submit('image',settings());
+$('egen').onclick=()=>EDITIMG&&$('instruction').value?submit('edit',{image:EDITIMG,instruction:$('instruction').value,steps:+$('esteps').value,seed:$('eseed').value}):alert('Pick an image and write an instruction');
+$('cgen').onclick=()=>CUTIMG?submit('cutout',{image:CUTIMG}):alert('Pick an image');
+$('tgen').onclick=()=>TDIMG?submit('3d',{image:TDIMG,engine3d:$('engine3d').value,paint:$('paint').checked,seed:$('tseed').value}):alert('Pick an image');
+$('mgen').onclick=()=>submit('motion',{text:$('mtext').value,seconds:+$('msec').value,takes:+$('mtakes').value});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;draw()});
+async function refresh(){const [j,g]=await Promise.all([api('/api/jobs'),api('/api/gallery')]);
+ const act=j.filter(x=>x.status=='queued'||x.status=='running').length;$('qbadge').textContent=act?`${act} job(s) working…`:'idle';
+ $('jobs').innerHTML=j.slice(0,12).map(x=>`<div class="job"><span class="st ${x.status}">${x.status}</span> ${x.kind} · ${x.outputs.length} output(s)
+  ${x.status=='queued'||x.status=='running'?`<button class="small" onclick="api('/api/cancel',{id:'${x.id}'})">cancel</button>`:''}
+  <div class="log">${(x.error?'ERROR: '+x.error+'\n':'')+x.log.join('\n')}</div></div>`).join('')||'<div class="hint">nothing yet</div>';
+ if(JSON.stringify(g.map(x=>[x.path,x.starred,x.preview]))!=JSON.stringify(GAL.map(x=>[x.path,x.starred,x.preview]))){GAL=g;draw()}}
+function draw(){const g=GAL.filter(x=>FILTER=='all'||(FILTER=='star'?x.starred:x.kind==FILTER));
+ $('gallery').innerHTML=g.map((x,i)=>{const img=x.path.match(/\.(png|jpg)$/)?x.path:x.preview;const m=x.meta||{};
+  return `<div class="card">${img?`<img src="${fileURL(img)}" loading="lazy" data-i="${i}">`:`<div style="padding:30px 8px;color:#888">${x.kind}<br>${x.path.split('/').pop()}</div>`}
+  <button class="star" data-s="${i}">${x.starred?'★':'☆'}</button>
+  <div class="cap">${(m.prompt||m.instruction||m.text||m.source||'').slice(0,140)}</div><div class="bar">
+  ${m.kind=='image'?`<button class="small" data-a="remix" data-i="${i}">remix</button><button class="small" data-a="vary" data-i="${i}">same seed</button>`:''}
+  ${img&&x.path.match(/\.png$/)?`<button class="small" data-a="edit" data-i="${i}">edit</button><button class="small" data-a="i2i" data-i="${i}">img2img</button><button class="small" data-a="cut" data-i="${i}">cut out</button><button class="small" data-a="3d" data-i="${i}">→3D</button>`:''}
+  <button class="small" data-a="reveal" data-i="${i}">Finder</button></div></div>`}).join('');
+ $('gallery').querySelectorAll('img').forEach(im=>im.onclick=()=>{const x=g[im.dataset.i];const lb=$('lightbox');lb.querySelector('img').src=im.src;
+  lb.querySelector('.meta').textContent=JSON.stringify(x.meta,null,1).slice(0,1500);lb.style.display='flex'});
+ $('gallery').querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{await api('/api/star',{path:g[b.dataset.s].path});GAL=[];refresh()});
+ $('gallery').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,g[b.dataset.i]))}
+function tab(p){document.querySelector(`.tab[data-p="${p}"]`).click()}
+function act(a,x){const s=(x.meta||{}).settings||{};
+ if(a=='remix'||a=='vary'){tab('create');for(const k of['category','subject','style','extra','engine','lora','lora_scale','negative'])if(s[k]!==undefined)$(k).value=s[k];
+  fillLoras();if(s.lora)$('lora').value=s.lora;$('seed').value=a=='vary'?x.meta.seed:'';$('count').value=a=='vary'?1:CFG.defaults.count;prompt()}
+ if(a=='edit'){tab('edit');setEdit(x.path)}if(a=='i2i'){tab('create');setInit(x.path)}if(a=='cut'){tab('cutout');setCut(x.path)}
+ if(a=='3d'){tab('threed');setTD(x.path)}if(a=='reveal')api('/api/reveal',{path:x.path})}
+function prefs(){const P=CFG.preferences_note||'';$('prefbody').innerHTML=document.getElementById('preftext').innerHTML}
+init();
+</script>
+<div id="preftext" hidden>
+<h3>Your picks so far (56 concepts judged, 16 Dec 2026)</h3>
+<table>
+<tr><td><b>Best recipe</b></td><td>Z-Image <b>Turbo</b> + <b>sk_anime</b> LoRA at <b>0.7</b>, 90s OVA style, 832×1248, 9 steps. These are the defaults.</td></tr>
+<tr><td>Models</td><td>Turbo+LoRA picked 17×; plain Turbo 2×; Z-Image base 2×; Qwen 0× (use Qwen only for text/signs or edits).</td></tr>
+<tr><td>Styles liked</td><td>90s OVA (10 of 24), late-90s film/neon (3 of 9), marker concept (4 of 19).</td></tr>
+<tr><td>Rarely / never</td><td>clean cel 2/15, JRPG render 2/12, PS2 1/5; ink, synthwave and toon 0/16.</td></tr>
+<tr><td>Heroine target (H-018)</td><td>adult, late twenties; short black bob; black high-collar long dress with a slit; boots. Rain-soaked neon city.</td></tr>
+</table>
+<h3>Tips that matter</h3>
+<ul>
+<li>Keep sizes near 1 megapixel (the presets). 512×768 gives blotchy faces.</li>
+<li>Keep the style line short. Long stacked style words made legs cross and poses stiff.</li>
+<li>For 3D, generate a <b>front view on plain grey</b> (Heroine / NPC presets already do), then <b>Cut out</b>, then <b>Image → 3D</b>.</li>
+<li>Same seed + same settings = the same picture. Use "same seed" to vary only the wording.</li>
+<li>LoRA strength 0.5–0.9. Above 1.0 it usually breaks anatomy.</li>
+<li>Z-Image Turbo ignores "Avoid"; write what you <i>want</i> instead.</li>
+<li>Drop new LoRA files into <code>tools/local_ai/models/loras/zimage/</code> (or <code>qwen/</code>) and reload the page: they appear in the list.</li>
+<li>Presets (styles, categories, sizes) live in <code>tools/studio/presets.json</code>: edit and reload.</li>
+</ul>
+<h3>Where things go</h3>
+<p>Every output is in <code>reports/studio/&lt;date&gt;/</code> with a <code>.json</code> next to it (prompt, seed, settings). Starred files are listed in <code>.stars</code> in each folder. Nothing leaves this Mac; the app only listens on 127.0.0.1.</p>
+</div>
+</body></html>

@@ -45,7 +45,7 @@ No score moved: none of today's work has been owner-approved in game yet.
    scripts, props and explicit shape keys, and renders a guarded head-only clay check. The templates themselves stay private.
 5. **HY-Motion 1.0 runs on Apple GPU.** It needed an MPS patch (`tools/local_ai/patches/`) and a Git LFS fetch.
    Walk, run and idle clips were generated (79 s for 6 clips). Retargeting onto H-017 is the next motion step.
-6. **Neon Studio** (`tools/studio/`, `docs/STUDIO.md`). The owner asked for a local app so he can make 2D images
+6. **Neon Studio** (`tools/studio/`, `docs/STUDIO.md`). The owner asked for a local app so the owner can make 2D images
    without going through Claude.
    - Create: Z-Image Turbo, Z-Image base or Qwen-Image, plus LoRAs, with category and style presets and img2img.
    - Edit: Qwen-Image-Edit 2511. Cut out: background removal.

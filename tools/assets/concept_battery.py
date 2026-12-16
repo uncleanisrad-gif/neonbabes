@@ -137,6 +137,55 @@ def generate(row, out):
     return rec
 
 
+def build(row, out):
+    cat, n, eng, lora, style, subj, seed = row
+    letter, (w, h), tail, tmpl, _ = CATS[cat]
+    pid = f"{letter}-{n:03d}"
+    prompt = ", ".join(p for p in (tmpl.format(x=subj), STYLES[style], tail) if p)
+    return pid, out / cat / f"{pid}.png", prompt, w, h
+
+
+def generate_batch(rows, out):
+    """Generate rows sharing one (engine, lora) in a single persistent worker: one model load per batch."""
+    cat0, _, eng, lora, *_ = rows[0]
+    exe, model, base, steps, guidance = ENGINES[eng]
+    argv = ["--model", str(AI / model), "--base-model", base, "--steps", str(steps), "--quantize", "8"]
+    if guidance is not None:
+        argv += ["--guidance", str(guidance), "--negative-prompt", NEG]
+    if lora:
+        argv += ["--lora", str(AI / LORAS[lora][0]), str(LORAS[lora][1])]
+    jobs, meta = [], {}
+    for row in rows:
+        pid, png, prompt, w, h = build(row, out)
+        png.parent.mkdir(parents=True, exist_ok=True)
+        jobs.append({"prompt": prompt, "seed": row[6], "width": w, "height": h, "output": str(png)})
+        meta[str(png)] = (row, pid, prompt, w, h)
+    spec = out / f"_batch_{eng}_{lora}.json"
+    spec.write_text(json.dumps({"engine": eng, "argv": argv, "jobs": jobs}))
+    env = {"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "PATH": "/usr/bin:/bin:/opt/homebrew/bin"}
+    with open(AI / "runs/gpu.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        proc = subprocess.Popen([str(PY), "-I", str(ROOT / "tools/assets/zimage_worker.py"), str(spec)], cwd=AI,
+                                env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        for line in proc.stdout:
+            if not line.startswith("{"):
+                continue
+            r = json.loads(line)
+            row, pid, prompt, w, h = meta[r["output"]]
+            cat, n, eng, lora, style, subj, seed = row
+            ok = r["ok"] and Path(r["output"]).exists()
+            rec = {"id": pid, "category": cat, "engine": eng, "lora": lora, "style": style, "subject": subj,
+                   "prompt": prompt, "seed": seed, "size": [w, h], "seconds": r["seconds"], "ok": ok,
+                   "worker": True, "load_seconds": r.get("load_seconds"),
+                   "sha256": hashlib.sha256(Path(r["output"]).read_bytes()).hexdigest() if ok else None,
+                   "error": r.get("error")}
+            with open(out / "results.jsonl", "a") as f:
+                f.write(json.dumps(rec) + "\n")
+            print(f"[{pid}] {eng}{'+' + lora if lora else ''} {style} ok={ok} {r['seconds']}s"
+                  + (f" (load {r['load_seconds']}s)" if r.get("load_seconds") else ""), flush=True)
+        proc.wait()
+
+
 SHEET = r'''
 import json, sys
 from pathlib import Path
@@ -192,8 +241,16 @@ def main():
                                                "mix": MIX, "loras": LORAS, "styles": STYLES}, indent=1))
     for start in range(0, a.per, a.wave):
         for cat in cats:
-            for row in rows[cat][start:start + a.wave]:
-                generate(row, out)
+            todo = [r for r in rows[cat][start:start + a.wave] if not build(r, out)[1].exists()]
+            groups = {}
+            for r in todo:
+                groups.setdefault((r[2], r[3]), []).append(r)
+            for (eng, lora), grp in groups.items():
+                if eng in ("turbo", "zbase"):
+                    generate_batch(grp, out)
+                else:
+                    for r in grp:
+                        generate(r, out)
             sheet(out, cat, start + 1, min(a.per, start + a.wave))
     print("done:", out)
 

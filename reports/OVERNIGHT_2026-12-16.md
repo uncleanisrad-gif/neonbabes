@@ -225,3 +225,16 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Verification: interactions 0 failures, jump_metrics 0, toon_channels 0, Python 18 OK; placeholder re-captured, unchanged.
   Owner forwarded Astra's CLAUDE_CHARACTER_PIPELINE_RESET.md (saved in docs/reviews/astra_2026-12-16/) and is
   downloading Taobao assets. VRoid polishing stopped; preparing intake for the purchased foundation.
+
+## 13:03 CST hourly report
+
+- Calibration exercise (owner request): free PS2-era reference (ManNeko "Low Poly Girl", private) rebuilt from scratch
+  by script v01-v10; best fitted-view colour error 5.4 dE, held-out 3/4 views 10.7 dE, silhouette IoU 0.96/0.91;
+  plateau reached. Tools tools/calibration/, write-up docs/CALIBRATION.md (commits 01c65e0, 6218195).
+- Second reference found: McPato "Khaterine" (PS2-era anime, CC BY 4.0, free); download in progress (slow network).
+- Taobao pack (~/Downloads/blender高写实…, 63 GB, 3 of 10 zips complete): contents are fan-art/Patreon scene files of
+  existing game characters (Witcher, Overwatch, Cyberpunk 2077, NieR). Not licensable for this game and not an
+  original design; not copied or unpacked. Reported to the owner.
+- HY-Motion environment install failed twice on network/DNS errors; weights are present. StdGEN fetch finished with
+  2 files failed (multiview unet and vae). Both to retry when the network is stable.
+- GPU idle by decision: the breadth battery stays paused (Astra reset + owner); calibration runs on CPU/Blender.

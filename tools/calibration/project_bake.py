@@ -23,6 +23,8 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 src, views, out = Path(argv[0]), Path(argv[1]), Path(argv[2])
 res = int(argv[argv.index("--res") + 1]) if "--res" in argv else 1024
 HEAD_PRI = float(argv[argv.index("--head-pri") + 1]) if "--head-pri" in argv else 50.0
+MINF = float(argv[argv.index("--min-facing") + 1]) if "--min-facing" in argv else 0.0
+MINF_HEAD = float(argv[argv.index("--min-facing-head") + 1]) if "--min-facing-head" in argv else MINF
 EXP = float(argv[argv.index("--exp") + 1]) if "--exp" in argv else 8.0
 use = (argv[argv.index("--views") + 1] if "--views" in argv else "front,left,back,head_front,head_left").split(",")
 out.mkdir(parents=True, exist_ok=True)
@@ -72,20 +74,75 @@ def cam_frame(az):
     return d, right
 
 
-# per-vertex visibility for each camera (ray cast towards it, against this model); low frequency, so per vertex
-vis = np.zeros((len(me.vertices), len(cams)), np.float32)
-nrm = [(mw.to_3x3() @ v.normal).normalized() for v in me.vertices]
-for ci, (name, v, az, cz, ortho, mirror, pri) in enumerate(cams):
-    d, _ = cam_frame(az)
-    for vi, vert in enumerate(me.vertices):
-        p = mw @ vert.co
-        hit, *_ = sc.ray_cast(depsgraph, p + nrm[vi] * 0.004 + d * 0.002, d, distance=20)
-        vis[vi, ci] = 0.0 if hit else 1.0
-for k in range(0, len(cams), 4):
-    a = me.color_attributes.new(f"vis{k // 4}", "FLOAT_COLOR", "POINT")
-    block = np.ones((len(me.vertices), 4), np.float32)
-    block[:, :min(4, len(cams) - k)] = vis[:, k:k + 4]
-    a.data.foreach_set("color", block.ravel())
+# visibility per camera: ray cast towards the camera against this model. "--vis vertex" does it per vertex
+# (cheap, but one hidden vertex dims a whole low-poly triangle); default "texel" does it per texel of a
+# VIS_RES UV raster, so occlusion edges (hair over a cheek) fall where they really are.
+VIS = argv[argv.index("--vis") + 1] if "--vis" in argv else "texel"
+VIS_RES = 1024
+from mathutils.bvhtree import BVHTree
+bvh = BVHTree.FromObject(ob, depsgraph)  # object space; ob has identity transform after join (checked below)
+assert all(abs(mw[i][j] - (1.0 if i == j else 0.0)) < 1e-6 for i in range(4) for j in range(4)), "join left a transform"
+vis_imgs = []
+if VIS == "vertex":
+    vis = np.zeros((len(me.vertices), len(cams)), np.float32)
+    nrm = [(mw.to_3x3() @ v.normal).normalized() for v in me.vertices]
+    for ci, (name, v, az, cz, ortho, mirror, pri) in enumerate(cams):
+        d, _ = cam_frame(az)
+        for vi, vert in enumerate(me.vertices):
+            p = mw @ vert.co
+            hit, *_ = sc.ray_cast(depsgraph, p + nrm[vi] * 0.004 + d * 0.002, d, distance=20)
+            vis[vi, ci] = 0.0 if hit else 1.0
+    for k in range(0, len(cams), 4):
+        a = me.color_attributes.new(f"vis{k // 4}", "FLOAT_COLOR", "POINT")
+        block = np.ones((len(me.vertices), 4), np.float32)
+        block[:, :min(4, len(cams) - k)] = vis[:, k:k + 4]
+        a.data.foreach_set("color", block.ravel())
+    painted = float((vis.max(1) > 0).mean())
+else:
+    me.calc_loop_triangles()
+    R = VIS_RES
+    uvl = me.uv_layers["UVMap"].data
+    vis = np.ones((R, R, len(cams)), np.float32)
+    covered = 0
+    dirs = [cam_frame(c[2])[0] for c in cams]
+    for tri in me.loop_triangles:
+        uv = np.array([uvl[li].uv[:] for li in tri.loops]) * R - 0.5
+        P = np.array([me.vertices[vi].co[:] for vi in tri.vertices])
+        n = Vector(tri.normal)
+        x0, y0 = np.floor(uv.min(0)).astype(int)
+        x1, y1 = np.ceil(uv.max(0)).astype(int)
+        xs, ys = np.meshgrid(np.arange(max(0, x0), min(R, x1 + 1)), np.arange(max(0, y0), min(R, y1 + 1)))
+        q = np.stack([xs.ravel(), ys.ravel()], 1).astype(float)
+        a, b, c = uv
+        den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(den) < 1e-12:
+            continue
+        w0 = ((b[1] - c[1]) * (q[:, 0] - c[0]) + (c[0] - b[0]) * (q[:, 1] - c[1])) / den
+        w1 = ((c[1] - a[1]) * (q[:, 0] - c[0]) + (a[0] - c[0]) * (q[:, 1] - c[1])) / den
+        w2 = 1 - w0 - w1
+        inside = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)  # slight dilation so edges are covered
+        if not inside.any():
+            continue
+        pos = (np.c_[w0, w1, w2][inside] @ P)
+        px, py = q[inside, 0].astype(int), q[inside, 1].astype(int)
+        covered += len(px)
+        facing = [n.dot(d) > 0.05 for d in dirs]
+        for ci, d in enumerate(dirs):
+            if not facing[ci]:
+                continue
+            off = n * 0.004 + d * 0.002
+            for k in range(len(px)):
+                hit = bvh.ray_cast(Vector(pos[k]) + off, d, 20.0)[0]
+                if hit is not None:
+                    vis[py[k], px[k], ci] = 0.0
+    painted = covered / (R * R)
+    for k in range(0, len(cams), 4):
+        img = bpy.data.images.new(f"vis{k // 4}", R, R, float_buffer=True)
+        img.colorspace_settings.name = "Non-Color"
+        block = np.ones((R, R, 4), np.float32)
+        block[..., :min(4, len(cams) - k)] = vis[..., k:k + 4]
+        img.pixels.foreach_set(block.ravel())
+        vis_imgs.append(img)
 
 # shader: each camera projects its image by world position (orthographic), weighted per pixel by
 # facing^4 x priority x visibility x image alpha; normalised sum -> emission, baked into the UV texture
@@ -145,9 +202,23 @@ for ci, (name, v, az, cz, ortho, mirror, pri) in enumerate(cams):
     it.extension = "CLIP"
     it.interpolation = "Linear"
     L(uv.outputs[0], it.inputs["Vector"])
-    face = math_("POWER", math_("MAXIMUM", vmath("DOT_PRODUCT", geo.outputs["Normal"], val=d).outputs["Value"], val=0.0).outputs[0], val=EXP)
-    va = N("ShaderNodeVertexColor")
-    va.layer_name = f"vis{ci // 4}"
+    # facing remapped so a view only paints surfaces that clearly face it: (dot - MINF) / (1 - MINF), clamped
+    dotn = vmath("DOT_PRODUCT", geo.outputs["Normal"], val=d).outputs["Value"]
+    mf = MINF_HEAD if v.startswith("head_") else MINF  # close-ups carry fine detail: stricter hand-off
+    remap = math_("MULTIPLY_ADD", dotn)
+    remap.inputs[1].default_value = 1 / (1 - mf)
+    remap.inputs[2].default_value = -mf / (1 - mf)
+    face = math_("POWER", math_("MAXIMUM", remap.outputs[0], val=0.0).outputs[0], val=EXP)
+    if VIS == "vertex":
+        va = N("ShaderNodeVertexColor")
+        va.layer_name = f"vis{ci // 4}"
+    else:
+        va = N("ShaderNodeTexImage")
+        va.image = vis_imgs[ci // 4]
+        va.interpolation = "Linear"
+        uvn = N("ShaderNodeUVMap")
+        uvn.uv_map = "UVMap"
+        L(uvn.outputs["UV"], va.inputs["Vector"])
     sep = N("ShaderNodeSeparateColor")
     L(va.outputs["Color"], sep.inputs[0])
     ch = sep.outputs[ci % 4] if ci % 4 < 3 else va.outputs["Alpha"]
@@ -177,7 +248,6 @@ bpy.ops.object.bake(type="EMIT")
 tex.filepath_raw = str(out / "albedo.png")
 tex.file_format = "PNG"
 tex.save()
-painted = float((vis.max(1) > 0).mean())
 
 # final material: texture -> principled base colour (what the game and the comparison read)
 for nd in list(nt.nodes):

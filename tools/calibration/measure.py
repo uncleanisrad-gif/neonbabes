@@ -113,10 +113,12 @@ for part in design["parts"]:
                     fx = pick(row_segments(mf, z, frame, outer), part.get("pick_x", 0.0))
                     sy = pick(row_segments(ms, z, frame, outer), ty)
                     break
-            if fx is None or (sy is None and not part.get("carry_side")):
+            if fx is None or (sy is None and not part.get("carry_side") and not part.get("round")):
                 continue
             x0, x1 = fx
-            if sy is None:  # side hidden (hat, hair over the temple): keep the last measured depth
+            if sy is None and part.get("round"):
+                y0 = y1 = 0.0  # replaced by the round rule below
+            elif sy is None:  # side hidden (hat, hair over the temple): keep the last measured depth
                 if not rings:
                     pending.append((float(z), x0, x1))
                     continue
@@ -129,6 +131,10 @@ for part in design["parts"]:
             if part.get("symmetric"):  # occluders (a strand over one brow) cut one side: trust the wider side
                 hw = max(abs(x0), abs(x1))
                 x0, x1 = -hw, hw
+            if part.get("round"):  # hidden in the side view (neck under hair): circular, centred at y_center
+                hw = (x1 - x0) / 2
+                yc = part.get("y_center", 0.0)
+                y0, y1 = yc - hw, yc + hw
             if "y_back" in part:  # back of a part hidden in the turnaround (e.g. skull inside hair): authored
                 y1 = part["y_back"]
             if "y_clip" in part:

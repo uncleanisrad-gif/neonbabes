@@ -43,6 +43,9 @@ Files, hashes and renders: `~/neonbabes_private/calibration/manneko_low_poly_gir
 | v03 | 2,524 | 0.973 | 6.4 | 0.72 | 0.909 | 11.1 | 0.67 | finer rings, projection mirror bug fixed |
 | v06 | 2,634 | 0.954 | 6.0 | 0.71 | 0.905 | 9.7 | 0.66 | face / open hair shell / hat as separate parts, 4096 bake |
 | v08 | 2,786 | 0.953 | 5.4 | 0.70 | 0.905 | 10.8 | 0.65 | neck and chin measured; front better, 3/4 worse |
+| v08 tests | | | 5.3-6.8 | | | 10.7-12.6 | | facing threshold everywhere (worse), per-texel visibility (≈ same), threshold on close-ups only (≈ same) |
+| v09 | 3,054 | 0.967 | 6.4 | | 0.909 | 10.7 | | hair window sized to the face: exposed the shell's inside, which took skin colour (a second face); reverted |
+| v10 | 2,870 | 0.956 | 5.4 | 0.70 | 0.906 | 10.7 | 0.65 | round neck from the front width; plateau |
 
 No view passes the bar yet. Visual verdict on v06: body proportions and outfit colours read correctly; the face
 looks pasted on (ghosted eyes, flat cheeks) and hair edges are hard. Not "no perceptible difference".
@@ -63,7 +66,11 @@ looks pasted on (ghosted eyes, flat cheeks) and hair edges are hard. Not "no per
    close-up frame ended. Report ring counts per part and fill hidden extents from neighbours on purpose.
 6. **Colour detail needs per-pixel sampling and texel density.** Per-vertex colour on a low-poly head gave blobs;
    per-pixel projection fixed the body, and the face needed a higher-resolution bake.
-7. **A trade-off shows up only across views.** v08 improved the front face and worsened the 3/4 head; one score
+7. **Isolate before fixing.** Three plausible fixes for the ghosted eyes failed; baking from one view at a time
+   showed in one run that the side close-up was the source. Do the isolation test first.
+8. **Plateaus mean the method is exhausted, not the parameters.** From v06 to v10 the scores moved under 1 dE
+   while the visible faults stayed. The next gains need different modelling (below), not more tuning.
+9. **A trade-off shows up only across views.** v08 improved the front face and worsened the 3/4 head; one score
    would have hidden that.
 
 ## Where the remaining gap is (next steps)

@@ -57,13 +57,21 @@ for part in spec["parts"]:
     loops = [[bm.verts.new(p) for p in ring_points(r, sides, shape, phase)] for r in rings]
     # optional opening around the front (-Y), e.g. hair framing a face: skip quads whose middle is in it
     gap = math.radians(part.get("open_front_deg", 0)) / 2
+    # "open_front_x": [half_width, z_min, z_max]: remove front-facing quads (y below ring centre) whose middle is
+    # within half_width of x = 0 between z_min and z_max: a window exactly as wide as the face it frames
+    ox = part.get("open_front_x")
     for a, b in zip(loops, loops[1:]):
         for k in range(sides):
             mid = 2 * math.pi * (k + 0.5) / sides + phase
             if gap and abs(math.atan2(math.sin(mid + math.pi / 2), math.cos(mid + math.pi / 2))) < gap:
                 continue
+            if ox:
+                q = (a[k].co + a[(k + 1) % sides].co + b[k].co + b[(k + 1) % sides].co) / 4
+                ring_cy = sum(v.co.y for v in a) / sides
+                if abs(q.x) < ox[0] and q.y < ring_cy and ox[1] <= q.z <= ox[2]:
+                    continue
             bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
-    if gap:
+    if gap or ox:
         part["cap"] = False
     for loop, flip in ((loops[0], True), (loops[-1], False)):
         if part.get("cap", True):

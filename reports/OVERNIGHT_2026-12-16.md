@@ -142,3 +142,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Round 6 (4 characters) finished; to review.
   Strict scores: concept 42, turnaround 0, shape 25, proportions 20, texture 18, rig 20, motion 20, in-game 20.
 - 08:40 Owner: battery on characters only for now. Restarted with --only hero,npc,mob,boss (400 images, ~7.5 h; finished images kept).
+- 08:55 Owner picks on first 40: H-001 003 013 017 018 023 024 (045 does not exist yet), N-003 004 013. Turbo+anime LoRA 6/8 vs Turbo 2/18, base 2/8, Qwen 0/6; styles ova/cel/marker/jrpg liked, ink/synth/toon 0/15. Battery v2: Qwen dropped, LoRA on 7/10, five styles; restarted (finished images kept).

@@ -27,20 +27,19 @@ ENGINES = {  # name: (exe, model, base-model, steps, guidance)
     "qwen": (".venvs/images/bin/mflux-generate-qwen", "models/modelscope/Qwen-Image-2512", "qwen-image", 30, 4.0),
 }
 # Ten-slot cycle per category: 6 turbo (2 with the anime LoRA), 2 Z-Image base, 2 Qwen-Image (1 with LoRA).
-MIX = [("turbo", None), ("turbo", None), ("turbo", "zlora"), ("zbase", None), ("turbo", None),
-       ("qwen", None), ("turbo", None), ("turbo", "zlora"), ("zbase", None), ("qwen", "qlora")]
+MIX = [("turbo", "zlora"), ("turbo", "zlora"), ("turbo", None), ("turbo", "zlora"), ("zbase", None),
+       ("turbo", "zlora"), ("turbo", "zlora"), ("turbo", None), ("zbase", "zlora"), ("turbo", "zlora")]
+# v2 mix (2026-12-16, owner picks on the first 40): Turbo+anime LoRA picked 6/8, Turbo 2/18, Z-Image base 2/8,
+# Qwen-Image 0/6 -> Qwen dropped, LoRA on 7 of 10 (one slot tests it on Z-Image base).
 LORAS = {"zlora": ("models/loras/zimage/sk_anime_style_v1.0.safetensors", 0.7),
          "qlora": ("models/loras/qwen/qwen-anime.safetensors", 0.8)}
 
-STYLES = {
-    "cel": "cel-shaded anime game art, clean bold lineart, flat colour regions, crisp",
-    "ps2": "early-2000s PS2 era 3D game render, low-poly look, simple textures",
+STYLES = {  # v2: owner picked ova 3/5, cel 2/4, marker 2/5, jrpg 2/6, ps2 1/5; ink/synth/toon 0/15 -> dropped
     "ova": "1990s anime OVA style, hand-painted cels, soft film grain",
-    "jrpg": "semi-realistic JRPG CG render, soft rim light, detailed materials",
-    "ink": "comic book style, heavy black ink shadows, limited palette",
+    "cel": "cel-shaded anime game art, clean bold lineart, flat colour regions, crisp",
     "marker": "professional game concept art, marker and gouache rendering",
-    "synth": "neon synthwave illustration, magenta and cyan glow",
-    "toon": "stylised 3D toon render, chunky readable shapes, matte colours",
+    "jrpg": "semi-realistic JRPG CG render, soft rim light, detailed materials",
+    "ova2": "late-1990s anime film key art, painted cels, muted neon night palette",
 }
 NEG = "blurry, lowres, deformed hands, extra limbs, extra fingers, cropped, text, watermark, logo, child, nsfw"
 CHAR_TAIL = "full body from head to feet, standing, front view, plain light grey background, single character"

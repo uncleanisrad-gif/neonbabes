@@ -5,7 +5,7 @@ The owner wants a critical second opinion: what is wrong, what is wasted effort,
 
 ## How to read this repository
 
-You are reviewing the private GitHub repository `uncleanisrad-gif/neonbabes`, branch `main`. You probably
+You are reviewing the public GitHub repository `uncleanisrad-gif/neonbabes`, branch `main`. You probably
 cannot run it (it needs an Apple-silicon Mac, Blender, Godot 4.6 and ~265 GB of model weights that are not
 in git), so judge from the code, the log and the images.
 

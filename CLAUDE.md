@@ -23,6 +23,12 @@ docs/history as evidence, not current execution requests.
 
 ## Asset workflow
 
+- **Owner decision (2026-12-16, via GPT Astra's review and prototype handoff, which the owner forwarded with
+  "begin addressing Astra's changes"): third-party templates are allowed** for character/asset bases, topology
+  and rigs, adapted to the approved original designs. This supersedes the earlier template rejection. Record
+  source, version, licence and attribution; free sources only (no purchases). Validate deformation and Godot
+  rendering before promotion.
+
 - **Owner decision (2026-12-16, supersedes the hosted/GUI ban below where they conflict): free online
   services are allowed**, including research and driving the owner's browser/computer (e.g. Hunyuan 3D
   Studio's free daily generations). Paid services, payments, logins/passwords and CAPTCHAs stay with the

@@ -177,3 +177,10 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   modern-anime finetune 3.5 GB complete; StdGEN 2.2 GB of ~22 GB; UniRig and flat-colour-anime still fetching.
   Disk 313 GB free. Astra review verified; owner decision on templates pending, no fixes applied yet.
   Scores unchanged (new shape not owner-reviewed).
+- 10:31 Battery paused at 100/400 (Astra: stop breadth). Turnaround limited to H-018 (one concept first); TRELLIS shape tests on H-003/H-013 continue (189 s each).
+- 10:39 Owner picks round 3 saved (22: 7 bosses added), PREFERENCES.md. Astra's verified fixes applied
+  (commit 96e6acf): rig tournament, motion check, reweight, simplifier, asset suite, resume guards, make_heroine
+  GPU lock + per-stage guard + hash-bound promote, toon shader keeps normal maps/emission. Tests: Python 18 OK,
+  interactions 0 failures, jump metrics 0 failures, new toon_channels 0 failures. Astra's engine/prototype
+  brainstorm saved (stay on Godot; template heroine; fixed-camera street; 3D vs offline-sprite comparison).
+  Template permission recorded in CLAUDE.md as forwarded by the owner.

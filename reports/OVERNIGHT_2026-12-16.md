@@ -145,3 +145,10 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
 - 08:55 Owner picks on first 40: H-001 003 013 017 018 023 024 (045 does not exist yet), N-003 004 013. Turbo+anime LoRA 6/8 vs Turbo 2/18, base 2/8, Qwen 0/6; styles ova/cel/marker/jrpg liked, ink/synth/toon 0/15. Battery v2: Qwen dropped, LoRA on 7/10, five styles; restarted (finished images kept).
 - 09:15 Speed-up: persistent Z-Image worker (tools/assets/zimage_worker.py) loads each model once per batch; Turbo+LoRA 12 s/image vs 18-25 s per-process (load 4-5 s once). Battery batches each wave by (engine, LoRA).
 - 09:40 Owner picks round 2 (+M-010 014 017 022, N-020): all five new picks Turbo+LoRA, four OVA. Totals: Turbo+LoRA 11/26, Turbo 2/24, base 2/10, Qwen 0/7; OVA 7/15. Battery v3: LoRA on all, OVA on 3/5 style slots; orphan images from interrupted batches are now regenerated.
+- 10:05 OVA->3D bridge (owner approved): (1) tools/characters/turnaround.py = Qwen-Image-Edit-2511 A-pose
+  front/side/back without ink lines (queued on GPU). (2) StdGEN online via free HF Space fabioma/StdGEN (official
+  hyz317 Space in RUNTIME_ERROR): A-pose step works (24-40 s; H-018 identity/outfit kept, clean 3D-render look),
+  multiview step refused (asks 225 s ZeroGPU, free cap lower, PRO is paid -> not used). StdGEN weights (22 GB,
+  .bin/fp16 duplicates skipped) downloading to run multiview locally. (3) TRELLIS.2 texture run stuck 23 min in
+  CPU xatlas UV unwrap while holding the GPU lock -> killed; rerun shape-only, 1024_cascade, on the StdGEN A-pose.
+  Fix: transformers 5.27 renamed DINOv3 rope_embeddings -> rotary_emb (patched in trellis-mac checkout).

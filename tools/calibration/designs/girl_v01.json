@@ -1,0 +1,7 @@
+{"parts": [
+ {"name": "leg_L", "kind": "z", "z": [0.0, 0.72], "rings": 16, "pick_x": -0.18, "pick_y": "largest", "sides": 8, "color": [0.93, 0.76, 0.68], "mirror": "leg_R"},
+ {"name": "skirt", "kind": "z", "z": [0.72, 1.06], "rings": 8, "pick_x": 0.0, "pick_y": "largest", "sides": 12, "color": [0.55, 0.55, 0.55]},
+ {"name": "torso", "kind": "z", "z": [1.06, 1.42], "rings": 10, "pick_x": 0.0, "pick_y": "largest", "sides": 10, "color": [0.17, 0.16, 0.16]},
+ {"name": "arm_L", "kind": "line", "p0": [-0.16, 1.39], "p1": [-0.72, 1.07], "rings": 14, "depth_ratio": 0.9, "cy": 0.0, "sides": 8, "color": [0.93, 0.76, 0.68], "mirror": "arm_R"},
+ {"name": "head", "kind": "z", "z": [1.42, 1.775], "rings": 12, "pick_x": 0.0, "pick_y": "largest", "sides": 10, "color": [0.25, 0.08, 0.14]}
+]}

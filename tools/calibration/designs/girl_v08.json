@@ -1,0 +1,131 @@
+{
+ "parts": [
+  {
+   "name": "leg_L",
+   "kind": "z",
+   "z": [
+    0.004,
+    0.72
+   ],
+   "rings": 24,
+   "pick_x": -0.18,
+   "pick_y": "largest",
+   "sides": 8,
+   "smooth": true,
+   "mirror": "leg_R"
+  },
+  {
+   "name": "skirt",
+   "kind": "z",
+   "z": [
+    0.72,
+    1.06
+   ],
+   "rings": 8,
+   "pick_x": 0.0,
+   "pick_y": "largest",
+   "sides": 12,
+   "smooth": true
+  },
+  {
+   "name": "torso",
+   "kind": "z",
+   "z": [
+    1.06,
+    1.42
+   ],
+   "rings": 10,
+   "pick_x": 0.0,
+   "pick_y": "largest",
+   "sides": 10,
+   "smooth": true
+  },
+  {
+   "name": "arm_L",
+   "kind": "line",
+   "p0": [
+    -0.16,
+    1.39
+   ],
+   "p1": [
+    -0.72,
+    1.07
+   ],
+   "rings": 22,
+   "depth_ratio": 0.9,
+   "cy": 0.0,
+   "sides": 8,
+   "smooth": true,
+   "mirror": "arm_R"
+  },
+  {
+   "name": "neck",
+   "kind": "z",
+   "symmetric": true,
+   "z": [
+    1.38,
+    1.52
+   ],
+   "rings": 5,
+   "pick_x": 0.0,
+   "pick_y": 0.0,
+   "view": "head",
+   "mask": "skin",
+   "y_back": 0.05,
+   "sides": 8,
+   "smooth": true,
+   "x_clip": [
+    -0.05,
+    0.05
+   ],
+   "carry_side": true
+  },
+  {
+   "name": "face",
+   "kind": "z",
+   "symmetric": true,
+   "carry_side": true,
+   "z": [
+    1.47,
+    1.7
+   ],
+   "rings": 18,
+   "pick_x": 0.0,
+   "pick_y": 0.0,
+   "view": "head",
+   "mask": "skin",
+   "y_back": 0.07,
+   "sides": 12,
+   "smooth": true
+  },
+  {
+   "name": "hair",
+   "kind": "z",
+   "z": [
+    1.26,
+    1.69
+   ],
+   "rings": 18,
+   "pick_x": 0.0,
+   "pick_y": "largest",
+   "view": "head",
+   "sides": 14,
+   "open_front_deg": 150,
+   "smooth": true
+  },
+  {
+   "name": "hat",
+   "kind": "z",
+   "z": [
+    1.66,
+    1.775
+   ],
+   "rings": 7,
+   "pick_x": 0.0,
+   "pick_y": "largest",
+   "view": "head",
+   "sides": 14,
+   "smooth": true
+  }
+ ]
+}

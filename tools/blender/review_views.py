@@ -34,6 +34,9 @@ rig = next((o for o in scn.objects if o.type == "ARMATURE"), None)
 if rig:
     for pb in rig.pose.bones:
         pb.matrix_basis.identity()
+# Skip helper meshes (bone-display spheres etc. with no materials): they would wreck the framing.
+for o in [o for o in scn.objects if o.type == "MESH" and not any(o.data.materials)]:
+    o.hide_render = True
 meshes = [o for o in scn.objects if o.type == "MESH" and not o.hide_render]
 if clay:
     m = bpy.data.materials.new("clay")
@@ -54,7 +57,7 @@ height = hi.z - lo.z
 centre = (lo + hi) / 2
 head = None
 if rig:
-    hb = next((b for b in rig.data.bones if b.name.lower().startswith("head")), None)
+    hb = next((b for b in rig.data.bones if b.name.lower().startswith("head") or b.name.endswith("_C_Head")), None)
     if hb:
         head = rig.matrix_world @ hb.head_local
 head = head or Vector((centre.x, centre.y, hi.z - 0.12 * height))

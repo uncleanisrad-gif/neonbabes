@@ -197,3 +197,8 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   the body: best character sculpt in the project so far. But a different design (gown, ponytail, heels), one fused
   statue, body under the gown absent. Useful as a quality bar and, if free, as a shape backend for H-017.
 - 11:02 Miora identified: Tencent's agentic creative studio (freemium per directories); terms page needs the web app, unverified. Provenance in miora_input/provenance.json.
+- 11:18 H-017 pilot: VRoid Studio 2.17.1 base built by computer control (adult Fem base, 168 cm, smaller head,
+  longer legs, narrow waist, black-navy bob with bangs, lined-eye face preset), exported VRM 1.0 (42.9 k polys, 114
+  bones, separate Body/Face/Hair, 58 face expression keys). Neutral views in reports/characters/pilot_h017/vroid_01/views.
+  Gaps vs concept: modern VRoid face (not 90s OVA), hair shorter and missing the swept-up lock, legs thin, outfit
+  placeholder. review_views.py: finds VRoid head bone, skips material-less helper meshes.

@@ -61,7 +61,7 @@ button{background:#ffc85a;border:0;border-radius:6px;padding:8px 14px;font-weigh
 <div id="root"></div>
 <script>
 const items = ITEMS, names = NAMES, order = ORDER, before = new Set(PICKED);
-const key = "picks_" + location.pathname;
+const key = "picks_" + location.pathname + "_" + [...before].join("") + "_" + items.length;
 const on = new Set(JSON.parse(localStorage.getItem(key) || "null") || [...before]);
 const root = document.getElementById("root");
 for (const k of order) {

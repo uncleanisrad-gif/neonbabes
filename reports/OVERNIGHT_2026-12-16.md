@@ -184,3 +184,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   interactions 0 failures, jump metrics 0 failures, new toon_channels 0 failures. Astra's engine/prototype
   brainstorm saved (stay on Godot; template heroine; fixed-camera street; 3D vs offline-sprite comparison).
   Template permission recorded in CLAUDE.md as forwarded by the owner.
+- 10:47 H-018 turnaround set done (front/side/back, Qwen-Image-Edit-2511, ~9 min/view): identity, hair, dress, slit and boots consistent across views; arms stayed down (not A-pose); back invents an open back. reports/characters/turnaround_ova/H-018/sheet.png. Remaining turnarounds stopped.

@@ -1,0 +1,121 @@
+{
+ "root": [
+  "hips",
+  "J_Bip_C_Hips"
+ ],
+ "bones": [
+  [
+   "spine",
+   "J_Bip_C_Spine"
+  ],
+  [
+   "chest",
+   "J_Bip_C_Chest"
+  ],
+  [
+   "neck",
+   "J_Bip_C_Neck"
+  ],
+  [
+   "head 1",
+   "J_Bip_C_Head"
+  ],
+  [
+   "shoulder.L",
+   "J_Bip_L_Shoulder"
+  ],
+  [
+   "upper_arm.L",
+   "J_Bip_L_UpperArm"
+  ],
+  [
+   "forearm.L",
+   "forearm.twist.L",
+   "J_Bip_L_LowerArm"
+  ],
+  [
+   "hand.L",
+   "J_Bip_L_Hand"
+  ],
+  [
+   "shoulder.R",
+   "J_Bip_R_Shoulder"
+  ],
+  [
+   "upper_arm.R",
+   "J_Bip_R_UpperArm"
+  ],
+  [
+   "forearm.R",
+   "forearm.twist.R",
+   "J_Bip_R_LowerArm"
+  ],
+  [
+   "hand.R",
+   "J_Bip_R_Hand"
+  ],
+  [
+   "thigh.L",
+   "J_Bip_L_UpperLeg"
+  ],
+  [
+   "shin.L",
+   "J_Bip_L_LowerLeg"
+  ],
+  [
+   "foot.L",
+   "J_Bip_L_Foot"
+  ],
+  [
+   "toe.L",
+   "J_Bip_L_ToeBase"
+  ],
+  [
+   "thigh.R",
+   "J_Bip_R_UpperLeg"
+  ],
+  [
+   "shin.R",
+   "J_Bip_R_LowerLeg"
+  ],
+  [
+   "foot.R",
+   "J_Bip_R_Foot"
+  ],
+  [
+   "toe.R",
+   "J_Bip_R_ToeBase"
+  ]
+ ],
+ "actions": [
+  "idle",
+  "run",
+  [
+   "run",
+   "walk"
+  ],
+  "jump",
+  "fall",
+  "spin"
+ ],
+ "spread": [
+  {
+   "bones": [
+    "J_Bip_L_UpperArm",
+    "J_Bip_L_LowerArm",
+    "J_Bip_L_Hand"
+   ],
+   "axis": "Y",
+   "deg": -22
+  },
+  {
+   "bones": [
+    "J_Bip_R_UpperArm",
+    "J_Bip_R_LowerArm",
+    "J_Bip_R_Hand"
+   ],
+   "axis": "Y",
+   "deg": 22
+  }
+ ]
+}

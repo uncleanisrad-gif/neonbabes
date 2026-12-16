@@ -12,3 +12,6 @@ external/
 .DS_Store
 reports/*
 !reports/.gdignore
+
+# H-017 VRoid pilot export (VRM licence metadata left at restrictive defaults; not for the public repo)
+assets/characters/candidates/h017_pilot*

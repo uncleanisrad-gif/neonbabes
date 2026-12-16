@@ -21,9 +21,14 @@ uniform float normal_strength = 1.0;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform sampler2D emission_texture : source_color, filter_linear_mipmap, hint_default_white;
 uniform float emission_energy = 1.0;
+// Cut-out (alpha scissor) materials such as VRoid clothing edges, lashes and hair tips. 0 keeps every pixel.
+uniform float alpha_scissor_threshold = 0.0;
 
 void fragment() {
-	ALBEDO = albedo.rgb * texture(albedo_texture, UV).rgb;
+	vec4 tex = texture(albedo_texture, UV);
+	ALBEDO = albedo.rgb * tex.rgb;
+	ALPHA = albedo.a * tex.a;
+	ALPHA_SCISSOR_THRESHOLD = alpha_scissor_threshold;
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL = n;
 	float fresnel = 1.0 - clamp(dot(n, VIEW), 0.0, 1.0);

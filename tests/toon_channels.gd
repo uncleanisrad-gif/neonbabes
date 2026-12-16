@@ -1,5 +1,6 @@
 extends SceneTree
-## ToonMaterials keeps normal maps and emission and leaves transparent materials as imported (Astra review).
+## ToonMaterials keeps normal maps and emission, toon-shades alpha cut-outs with their threshold and leaves
+## blended materials as imported (Astra review).
 func _init():
 	var bad := 0
 	for p in ["res://shaders/toon.gdshader", "res://shaders/toon_two_sided.gdshader"]:
@@ -19,9 +20,16 @@ func _init():
 	var e = out.get_shader_parameter("emission_energy")
 	print("emission carried: ", e)
 	if e != 3.0: bad += 1
-	var t := StandardMaterial3D.new(); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var c := StandardMaterial3D.new(); c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	c.alpha_scissor_threshold = 0.4
+	mesh.surface_set_material(0, c); ToonMaterials.apply(root)
+	var co := mi.get_surface_override_material(0) as ShaderMaterial
+	var thr = co.get_shader_parameter("alpha_scissor_threshold") if co else null
+	print("cut-out toon threshold: ", thr, " outline: ", co.next_pass if co else null)
+	if co == null or not is_equal_approx(thr, 0.4) or co.next_pass != null: bad += 1
+	var t := StandardMaterial3D.new(); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mesh.surface_set_material(0, t); ToonMaterials.apply(root)
-	print("transparent kept: ", mi.get_surface_override_material(0) == t)
+	print("blended kept: ", mi.get_surface_override_material(0) == t)
 	if mi.get_surface_override_material(0) != t: bad += 1
 	root.free()
 	print(bad, " failure(s)")

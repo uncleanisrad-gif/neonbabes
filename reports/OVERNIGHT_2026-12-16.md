@@ -216,3 +216,12 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   inner top, tints navy; saves character.blend. Lapel edges stair-stepped; collar, patches, belt, holster, red boot
   trim, OVA face still missing. GPU idle by choice (breadth battery stays paused per Astra/owner).
   Downloads: HY-Motion, CLIP-L, Qwen3-8B done; UniRig clone failed (HTTP2), StdGEN still downloading.
+- 12:01 H-017 pilot: Blender parts (fitted belt, buckle, holster, stand-up collar, red boot trims; skinned),
+  straight lapel cuts; retarget.py (direction-based, works across A/T-pose and VRoid's up-pointing bones; arm spread
+  to keep hands off the wider torso); game_materials.py (VRoid unlit -> lit glTF, alpha clip only where used).
+  Toon shader now supports alpha cut-outs (threshold uniform, no outline) and honours imported double-sided flags;
+  tests/toon_channels.gd updated. First Godot playback of H-017 in the look-test street (reports/.../godot_03):
+  deforms, toon-lit, face readable; hair rim streaks, motion is the rejected placeholder clip.
+  Verification: interactions 0 failures, jump_metrics 0, toon_channels 0, Python 18 OK; placeholder re-captured, unchanged.
+  Owner forwarded Astra's CLAUDE_CHARACTER_PIPELINE_RESET.md (saved in docs/reviews/astra_2026-12-16/) and is
+  downloading Taobao assets. VRoid polishing stopped; preparing intake for the purchased foundation.

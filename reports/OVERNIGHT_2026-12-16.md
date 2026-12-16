@@ -141,3 +141,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   numbered 5x5 sheets in reports/concepts/battery_20261216. Timings: Turbo 16 s, base 84 s, Qwen 205 s (~15 h total).
   Round 6 (4 characters) finished; to review.
   Strict scores: concept 42, turnaround 0, shape 25, proportions 20, texture 18, rig 20, motion 20, in-game 20.
+- 08:40 Owner: battery on characters only for now. Restarted with --only hero,npc,mob,boss (400 images, ~7.5 h; finished images kept).

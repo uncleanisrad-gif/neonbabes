@@ -1,0 +1,30 @@
+{
+  "id": "H-017",
+  "name_placeholder": "courier",
+  "status": "pilot (owner approved start 2026-12-16)",
+  "concept": {"path": "reports/concepts/battery_20261216/hero/H-017.png", "sha256": "d79c194b6ec322c8448c5f3964f8df4b8dd77f65100044799695b42b15146c8e",
+              "recipe": "Z-Image Turbo q8, no LoRA, 90s OVA prompt, seed 998594022"},
+  "template": {"path": "assets/characters/heroine_base.glb", "sha256": "7904fdc1473a331c979af6f88f091b66438ecc029e01b29b74a5be6dd99896da",
+               "source": "Seed-san by VirtualCast, Inc. (vrm-c/vrm-specification)",
+               "license": "VRM Public License 1.0: modification, redistribution and commercial use allowed, credit required",
+               "keep": ["skeleton and rest pose", "head mesh with 44 expression shape keys", "body topology and weights"],
+               "remove": ["backpack", "robot arm", "gauntlet", "bone-display icosphere", "backpack/robot materials on the body mesh"]},
+  "design": {
+    "height_m": 1.68,
+    "hair": "black with navy highlights, shoulder-blade length, heavy bangs, one swept-up spiky lock at the crown",
+    "eyes": "dark brown, large 90s OVA eyes",
+    "skin": "light warm",
+    "parts": {
+      "jacket": "navy cropped bomber, long sleeves with elastic cuffs, high open collar, silver zip, chest pocket, black shoulder tabs, red patch on left arm, yellow name tab right chest",
+      "top": "white cropped tank, bare midriff",
+      "shorts": "navy short shorts with black belt, silver buckle, holster pouch on the right hip",
+      "boots": "dark grey lace-up ankle boots, red collar trim, brown laces"
+    }
+  },
+  "milestones": [
+    "1 head and shoulders: face and hair recognisable from front, three-quarter and profile under three light directions",
+    "2 full body: coherent silhouette, separate limbs, intentional materials, no holes or smears in neutral 360 views",
+    "3 in game: idle, run, jump, landing and signature move with no sustained hand-through-body or foot skating"
+  ],
+  "acceptance": "owner approval tied to the sha256 of the reviewed file; numeric diagnostics are not acceptance"
+}

@@ -185,3 +185,8 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   brainstorm saved (stay on Godot; template heroine; fixed-camera street; 3D vs offline-sprite comparison).
   Template permission recorded in CLAUDE.md as forwarded by the owner.
 - 10:47 H-018 turnaround set done (front/side/back, Qwen-Image-Edit-2511, ~9 min/view): identity, hair, dress, slit and boots consistent across views; arms stayed down (not A-pose); back invents an open back. reports/characters/turnaround_ova/H-018/sheet.png. Remaining turnarounds stopped.
+- 10:50 H-017 pilot started (owner yes). Frozen spec assets/specs/h017.json. New tools: template_strip.py
+  (removes template-only parts, never remeshes/reweights; saves .blend + GLB), review_views.py (neutral body 4 views +
+  head 3 views x 3 key lights), views_sheet.py, with_gpu_lock.py. Seed-san stripped cleanly (3 objects, 6026 faces,
+  37 bones removed; head keeps 44 expression keys; 5 clips kept) in run_01. Finding: Seed-san is child-proportioned
+  and androgynous, its outfit is modelled geometry: a poor base for a mature adult heroine. Needs an adult female base.

@@ -71,8 +71,8 @@ render quality, CI success or export success from Windows headless tests.
 
 **Owner decision (2026-12-16, supersedes the GitHub ban below where they conflict):** the private
 repository `uncleanisrad-gif/neonbabes` is used so an outside reviewer (the owner's other assistant,
-GPT Astra) can read the project. Push `main` there when the owner asks; keep it private; never commit
-secrets, weights or caches. Reviews come back as files in `docs/reviews/` or a branch, and are merged
+GPT Astra) can read the project. Push `main` there when the owner asks. **The owner made it public on 2026-12-16**: never commit
+secrets, tokens, personal data, weights or caches; credit third-party assets in CREDITS.md. Reviews come back as files in `docs/reviews/` or a branch, and are merged
 only with the owner's approval. Work and commit locally as before.
 
 The project now lives **only on the owner's Mac** (`~/neonbabes`). Work locally. Do **not**

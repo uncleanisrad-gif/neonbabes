@@ -132,3 +132,12 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   rigged and animated; car + motorbike online.
   Strict scores (cap +10 over owner-seen): concept 42, turnaround 0, shape 35, proportions 22, texture 27,
   rig 20, motion 20, in-game 25.
+- 08:25 HOURLY. Owner feedback (morning): 2D concepts improving, 3D models "very bad and glitchy" -> local
+  mini-turbo + flat-colour props no longer counted as progress (shape/texture scores cut). Owner approved
+  trellis-mac setup: running (Python packages downloading; slow link). TRELLIS-image-large sparse-structure
+  decoder fetched from Hugging Face (ModelScope lacks it): ss_dec_conv3d_16l8_fp16.safetensors sha256 1c76d4a4...
+  Owner asked for a 2D battery: tools/assets/concept_battery.py, 8 categories x 100 (hero, npc, mob, boss,
+  street, bg, object, fx), mix 6 Turbo (2 +anime LoRA) / 2 Z-Image base / 2 Qwen-Image (1 +LoRA) per 10, 8 styles,
+  numbered 5x5 sheets in reports/concepts/battery_20261216. Timings: Turbo 16 s, base 84 s, Qwen 205 s (~15 h total).
+  Round 6 (4 characters) finished; to review.
+  Strict scores: concept 42, turnaround 0, shape 25, proportions 20, texture 18, rig 20, motion 20, in-game 20.

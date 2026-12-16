@@ -46,7 +46,7 @@ def main():
     for img in (Path(p).resolve() for p in a.images):  # subprocesses run with other cwds
         stem = img.parent.name if img.stem in ("apose", "front", "concept") else img.stem
         d = Path(a.out).resolve() / stem
-        d.mkdir(parents=True, exist_ok=True)
+        d.mkdir(parents=True, exist_ok=False)  # fresh folder per run: a zero exit must not pass an old shape.glb
         rgba = d / "rgba.png"
         res = {"input": str(img), "pipeline": a.pipeline, "seed": a.seed, "texture": a.texture}
         subprocess.run([str(HY / ".venv/bin/python"), str(ROOT / "tools/characters/rembg_cut.py"), str(img), str(rgba)],

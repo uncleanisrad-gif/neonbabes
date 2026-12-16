@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=False)  # fresh folder per run: never reuse views made with other settings
     results = []
     env = {"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "PATH": "/usr/bin:/bin:/opt/homebrew/bin"}
     for c in (Path(p).resolve() for p in a.concepts):  # tools run with cwd=tools/local_ai
@@ -48,8 +49,6 @@ def main():
         (d / "concept.png").write_bytes(c.read_bytes())
         for v in a.views.split(","):
             png = d / f"{v}.png"
-            if png.exists():
-                continue
             argv = [str(EXE), "--model", str(MODEL), "--base-model", "qwen-image-edit", "--quantize", "8",
                     "--image-paths", str(c), "--prompt", f"{COMMON} {VIEWS[v]}", "--negative-prompt", NEG,
                     "--width", "832", "--height", "1248", "--steps", str(a.steps), "--guidance", "4.0",

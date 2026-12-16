@@ -56,14 +56,10 @@ for i in range(8):  # collapse can land a little over the target: repeat until i
     if n <= opt["--tris"]:
         break
     if i >= 3:
-        # Still stuck: many tiny separate shells/cracks block collapse. Weld at a growing distance
-        # (0.05%, 0.1%, 0.2% ... of the object size) so they can merge, then collapse again.
-        d = diag * 0.0005 * 2 ** (i - 3)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.remove_doubles(threshold=d)
-        bpy.ops.object.mode_set(mode="OBJECT")
-        welds.append(round(d, 5))
+        # Stuck over budget (many separate shells). Welding at growing distances used to force it, but that
+        # fuses deliberate panels and clothing layers (Astra review, 2026-12-16). Stop instead.
+        raise RuntimeError(f"budget reduction stalled at {n} faces (target {opt['--tris']}): "
+                           "use part-aware simplification or a bake candidate")
     m = obj.modifiers.new("dec", "DECIMATE")
     m.ratio = opt["--tris"] * 0.98 / n
     bpy.ops.object.modifier_apply(modifier="dec")

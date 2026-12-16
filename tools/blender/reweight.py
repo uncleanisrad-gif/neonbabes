@@ -22,9 +22,13 @@ t0 = time.time()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(src))
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-body = max((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices))
-for o in [o for o in bpy.data.objects if o.type == "MESH" and o is not body]:
-    bpy.data.objects.remove(o, do_unlink=True)
+# Only a single skinned mesh is supported. Never delete other parts (hair, eyes, clothes): fail instead.
+skinned = [o for o in bpy.data.objects if o.type == "MESH"
+           and any(m.type == "ARMATURE" and m.object == rig for m in o.modifiers)]
+if len(skinned) != 1:
+    raise RuntimeError(f"{len(skinned)} skinned meshes: multipart reweighting is not implemented; "
+                       "preserving all source parts")
+body = skinned[0]
 names = [b.name for b in rig.data.bones]
 orig = {}
 if mix > 0:

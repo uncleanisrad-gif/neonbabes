@@ -114,8 +114,13 @@ def main():
         rgba = d / "concept_rgba.png"
         rc, r["seconds"]["cutout"] = run([HY / ".venv/bin/python", ROOT / "tools/characters/rembg_cut.py", concept, rgba],
                                          d / "cutout.log", cwd=HY, env=hy_env)
-        # 3. shape
-        argv = [HY / ".venv/bin/python", "main.py", "--seed", a.get("seed", 101), "shape", "--image", concept,
+        if rc or not rgba.is_file():
+            r["error"] = "cutout failed"
+            results.append(r)
+            (out / "results.json").write_text(json.dumps({"spec": spec, "results": results}, indent=1))
+            continue
+        # 3. shape, from the cutout (the adapter keeps a supplied alpha; it only strips RGB backgrounds)
+        argv = [HY / ".venv/bin/python", "main.py", "--seed", a.get("seed", 101), "shape", "--image", rgba,
                 "--shape-preset", shp.get("preset", "mini-turbo"), "--shape-steps", shp.get("steps", 30),
                 "--shape-octree-resolution", shp.get("octree", 256), "--output", d / "shape.glb"]
         with GPU():
@@ -137,7 +142,7 @@ def main():
         tris = a.get("tris", {"character": 20000, "prop": 6000, "environment": 12000}[a["category"]])
         args = [shape, rgba, d / "asset.glb", d / "flat.json", "--tris", tris, "--colors", a.get("colors", 6)]
         args += ["--face-texture"] if a["category"] == "character" else []
-        args += ["--mirror-back"] if a.get("mirror_back", a["category"] != "character") else []
+        args += ["--mirror-back"] if a.get("mirror_back", False) else []  # opt-in only (Astra review)
         args += ["--height", a["height"]] if "height" in a else ["--longest", a.get("longest", 1.0)]
         _, r["seconds"]["texture"] = blender(ROOT / "tools/blender/flat_texture.py", *args, log=d / "flat.log")
         if not (d / "asset.glb").exists():
@@ -157,14 +162,17 @@ def main():
         blender(ROOT / "tools/blender/turntable.py", d / "asset.glb", d / "tt", 4, "texture", log=d / "tt.log")
         r["seconds"]["total"] = round(time.monotonic() - t_all, 1)
         r["sha256"] = hashlib.sha256((d / "asset.glb").read_bytes()).hexdigest()
-        r["ok"] = True
+        r["ok"] = r.get("valid", False)
+        r["status"] = "technical_pass" if r["ok"] else "technical_failure"
+        r["art_quality"] = "not_evaluated"
         results.append(r)
         (out / "results.json").write_text(json.dumps({"spec": spec, "results": results}, indent=1))
         print(f"[{a['id']}] {r['seconds']} valid={r.get('valid')} {r.get('validation_errors')}", flush=True)
     (out / "results.json").write_text(json.dumps({"spec": spec, "results": results}, indent=1))
     subprocess.run([AI / ".venvs/images/bin/python", "-I", ROOT / "tools/assets/suite_sheet.py", out], check=False)
     print("report:", out)
+    return int(any(not r.get("ok") for r in results))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -14,6 +14,13 @@ uniform float point_light_scale = 1.0;
 // 1 = rim tinted by the surface colour (old look); lower keeps dark-clothed characters readable at night.
 uniform float rim_albedo_mix = 1.0;
 uniform float point_light_cap = 4.0;
+// Channels carried over from the imported material (Astra review, 2026-12-16): before, normal maps and
+// glow were dropped, so baked detail and neon signs went flat. Defaults are neutral (flat normal, no glow).
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
+uniform float normal_strength = 1.0;
+uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform sampler2D emission_texture : source_color, filter_linear_mipmap, hint_default_white;
+uniform float emission_energy = 1.0;
 
 void fragment() {
 	ALBEDO = albedo.rgb * texture(albedo_texture, UV).rgb;
@@ -21,7 +28,10 @@ void fragment() {
 	NORMAL = n;
 	float fresnel = 1.0 - clamp(dot(n, VIEW), 0.0, 1.0);
 	float rim = smoothstep(1.0 - rim_width, 1.0 - rim_width + 0.05, fresnel);
-	EMISSION = rim_color.rgb * rim * rim_strength * mix(vec3(0.6), ALBEDO, rim_albedo_mix);
+	NORMAL_MAP = texture(normal_texture, UV).rgb;
+	NORMAL_MAP_DEPTH = normal_strength;
+	EMISSION = rim_color.rgb * rim * rim_strength * mix(vec3(0.6), ALBEDO, rim_albedo_mix)
+		+ emission_color.rgb * texture(emission_texture, UV).rgb * emission_energy;
 }
 
 void light() {

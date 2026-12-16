@@ -15,12 +15,15 @@ Stages per attempt (local only, no screenshots or UI driving):
   7. engine check    Godot:   tests/asset_check.gd
 A failed rig (e.g. arms touching the body) retries with the next seed, up to `attempts`,
 inside one total deadline. Output goes to reports/characters/run_<id>/<heroine>/.
-Nothing in assets/ is changed unless you pass --promote AND every stage passed.
+Nothing in assets/ is changed unless you pass --promote with --approved-sha256 of the exact heroine.glb
+the owner approved, AND every stage and the validator passed.
 A technical pass is not art approval: look at it in game before keeping it.
 
 Environment: BLENDER, GODOT (app paths; Mac defaults), BPY_PYTHON (optional bpy interpreter).
 """
 import argparse
+import fcntl
+import hashlib
 import importlib.util
 import json
 import os
@@ -38,6 +41,20 @@ MAC = sys.platform == "darwin"
 _spec = importlib.util.spec_from_file_location("run_asset", AI / "scripts/run_asset.py")
 run_asset = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(run_asset)
+
+
+GPU_STAGES = {"image", "shape", "paint"}
+
+
+class gpu_lock:
+    def __enter__(self):
+        (AI / "runs").mkdir(exist_ok=True)
+        self.f = open(AI / "runs/gpu.lock", "w")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        self.f.close()
 
 
 def blender_cmd(script, *args):
@@ -100,8 +117,10 @@ def make(h, d, run_dir, args):
     out = run_dir / h["id"]
     out.mkdir(parents=True)
     started = time.monotonic()
-    # Owner decision 2026-12-15: no cap (max_seconds null); only a stall guard stops a frozen process.
-    deadline = started + (d["max_seconds"] or d.get("stall_guard_seconds", 7200))
+    # Owner decision 2026-12-15: no total cap (max_seconds null). The stall guard bounds each stage on its own
+    # (Astra review: it used to be one 2-hour total that could kill a heroine that was still progressing).
+    guard = d.get("stall_guard_seconds", 7200)
+    deadline = started + d["max_seconds"] if d["max_seconds"] else None
     env = os.environ.copy()
     env.update(PYTORCH_ENABLE_MPS_FALLBACK="1", HF_HUB_DISABLE_TELEMETRY="1")
     # Owner: use the whole machine. Let CPU-side libraries (torch, numpy/Accelerate, OpenMP) take all cores.
@@ -126,7 +145,12 @@ def make(h, d, run_dir, args):
                 if args.dry_run:
                     print(f"[{h['id']} {name}] (cd {cwd}) " + " ".join(map(str, argv)))
                     continue
-                run_asset.run_stage(name, argv, cwd, deadline, work, stages, env)
+                end = time.monotonic() + guard if deadline is None else deadline
+                if name in GPU_STAGES:  # serial GPU work: share tools/local_ai/runs/gpu.lock with other tools
+                    with gpu_lock():
+                        run_asset.run_stage(name, argv, cwd, end, work, stages, env)
+                else:
+                    run_asset.run_stage(name, argv, cwd, end, work, stages, env)
             if args.dry_run:
                 return 0
             record["rig"] = json.loads((work / "rig.json").read_text())
@@ -137,8 +161,9 @@ def make(h, d, run_dir, args):
             # reported; mesh-quality findings don't block a first look in game.
             if not engine.get("ok"):
                 raise RuntimeError(f"engine check failed: {engine.get('errors')}")
-            result.update(status="technical_pass" if validation.get("ok") else "pass_with_mesh_findings",
-                          asset=str(work / "heroine.glb"))
+            result.update(status="technical_pass" if validation.get("ok") else "preview_only_mesh_findings",
+                          asset=str(work / "heroine.glb"),
+                          sha256=hashlib.sha256((work / "heroine.glb").read_bytes()).hexdigest())
             break
         except Exception as exc:  # next seed, if time remains
             record["error"] = str(exc)
@@ -147,13 +172,15 @@ def make(h, d, run_dir, args):
                 record["rig"] = json.loads(rig_report.read_text())
         finally:
             record["stages"] = stages
-        if time.monotonic() > deadline:
+        if deadline is not None and time.monotonic() > deadline:
             break
     result["seconds"] = round(time.monotonic() - started, 1)
     if d.get("target_seconds"):  # reported against the old 10-minute goal, not enforced
         result["target_seconds"] = d["target_seconds"]
         result["within_target"] = result["seconds"] <= d["target_seconds"]
-    if result["status"] != "failed" and args.promote:
+    if args.promote and (result["status"] != "technical_pass" or args.approved_sha256 != result.get("sha256")):
+        result["promote_refused"] = "needs technical_pass and --approved-sha256 equal to the approved file's hash"
+    elif args.promote:
         dest = ROOT / "assets/characters" / f"{h['id']}.glb"
         shutil.copy2(result["asset"], dest)
         result["promoted_to"] = str(dest)
@@ -168,7 +195,8 @@ def main():
     p.add_argument("--from-mesh", help="use this static GLB instead of the AI stages")
     p.add_argument("--from-image", help="use this approved concept image instead of the image stage")
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--promote", action="store_true", help="copy a passing result into assets/characters/")
+    p.add_argument("--promote", action="store_true", help="copy a passing, owner-approved result into assets/characters/")
+    p.add_argument("--approved-sha256", default="", help="sha256 of the heroine.glb the owner approved")
     p.add_argument("--allow-downloads", action="store_true", help="first run only: let models download")
     args = p.parse_args()
     data = json.loads((Path(__file__).parent / "heroines.json").read_text())

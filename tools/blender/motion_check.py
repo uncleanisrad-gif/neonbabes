@@ -5,8 +5,10 @@ blender -b --python tools/blender/run_script.py -- tools/blender/motion_check.py
 For each action and every 2nd frame: evaluate the skinned mesh, split vertices into ARM (dominant weight on
 upper arm / forearm / hand) and BODY (everything else), and count ARM vertices that lie inside the BODY
 surface (nearest BODY point within 8 cm with the arm vertex behind its normal). Reports the worst and mean
-percentage of arm vertices inside the body per action, plus which frame is worst. Lower is better;
-0.5% or less reads as clean in a turntable.
+percentage of arm vertices inside the body per action, plus which frame is worst. Lower is better.
+UNCALIBRATED DIAGNOSTIC (Astra review, 2026-12-16): largest mesh only, arm mask taken from the weights under
+test, mesh-local 8 cm search, vertex-count (not area) weighted. No pass threshold is established; compare
+runs of the same asset only, and judge quality from renders.
 Also reports mesh tearing/stretching: stretch_p999 = the 99.9th percentile edge-length ratio (posed / rest)
 and torn_edges_pct = edges stretched over 2x (a skirt skinned to separate legs shreds; owner, 2026-12-16).
 """
@@ -33,6 +35,10 @@ for v in mesh.data.vertices:
     is_arm.append(bool(best and ARM_RE.search(gname.get(best.group, ""))))
 arm_idx = [i for i, a in enumerate(is_arm) if a]
 report = {"asset": str(src), "arm_vertices": len(arm_idx), "actions": {}}
+report["metric_status"] = "uncalibrated_diagnostic"
+report["scope"] = "largest_mesh_only; weight-derived arm mask; mesh-local distances"
+if not arm_idx:
+    raise RuntimeError("No arm-weighted vertices: clipping is unknown, not zero")
 EDGES = [tuple(e.vertices) for e in mesh.data.edges]
 REST = [(mesh.data.vertices[a].co - mesh.data.vertices[b].co).length for a, b in EDGES]
 dg = bpy.context.evaluated_depsgraph_get()

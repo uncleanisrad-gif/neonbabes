@@ -9,7 +9,8 @@ Candidates (2026-12-16 findings: no single method wins on every character):
 Each is animated (animate_humanoid.py) and measured (motion_check.py). Score, lower is better:
   arm-in-body % (walk + run means) + 20 x torn-edge % (walk + run)
 Tearing is weighted heavily because a shredding skirt reads far worse than a forearm grazing a hip.
-Writes out_dir/tournament.json and copies the winner to out_dir/best_game.glb (textures <= 2048).
+Writes out_dir/tournament.json and copies the lowest-scoring rig to out_dir/best_candidate.glb (textures <= 2048).
+The winner is only the least bad candidate: acceptance stays "unreviewed" until the owner approves it.
 """
 import argparse
 import json
@@ -48,7 +49,7 @@ def main():
     p.add_argument("--tris", type=int, default=20000)
     a = p.parse_args()
     src, out = Path(a.src).resolve(), Path(a.out).resolve()
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=False)  # one fresh folder per run: no stale rigs from earlier runs
     res, t0 = {"input": str(src), "candidates": {}}, time.time()
 
     def finish(name, rigged):
@@ -87,7 +88,7 @@ def main():
         r = subprocess.run(["zsh", str(ROOT / "tools/characters/skintokens_rig.sh"), static, out / "st_raw.glb"],
                            capture_output=True, text=True, env=env)
         (out / "st.log").write_text(r.stdout[-20000:] + r.stderr[-20000:])
-        st_ok = (out / "st_raw.glb").exists() and bl("tools/blender/name_skeleton.py", out / "st_raw.glb",
+        st_ok = r.returncode == 0 and (out / "st_raw.glb").exists() and bl("tools/blender/name_skeleton.py", out / "st_raw.glb",
                                                     out / "st_rig.glb", out / "st_names.json")
     if st_ok:
         res["candidates"]["st"] = {"rig_seconds": round(time.time() - t, 1)}
@@ -106,7 +107,12 @@ def main():
         sys.exit("no candidate rig passed")
     win = min(ok, key=lambda k: ok[k]["score"])
     res["winner"] = win
-    bl("tools/blender/downscale_textures.py", out / f"{win}_anim.glb", out / "best_game.glb", 2048)
+    if not bl("tools/blender/downscale_textures.py", out / f"{win}_anim.glb", out / "best_candidate.glb", 2048):
+        res["error"] = "winning candidate export failed"
+        (out / "tournament.json").write_text(json.dumps(res, indent=1))
+        sys.exit("winning candidate export failed")
+    res["acceptance"] = "unreviewed"
+    res["metric_status"] = "uncalibrated_diagnostic"
     res["seconds"] = round(time.time() - t0, 1)
     (out / "tournament.json").write_text(json.dumps(res, indent=1))
     print("winner:", win, ok[win], "total", res["seconds"], "s")

@@ -263,3 +263,19 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   targets; Godot driving script pending owner approval. Technical pass only, not visual approval.
 - HY-Motion environment installed (torch 2.5.1, MPS available); walk/run/idle generation started 14:33 under the GPU
   lock. StdGEN re-fetch running (1.9 GB so far).
+
+## 15:31 CST: hourly
+
+- **Neon Studio** (local 2D app, `tools/studio/`, `docs/STUDIO.md`; double-click `Neon Studio.command`). Tested:
+  - Create works: Turbo + LoRA loads in ~6 s, then 12–19 s per 832×1248 image.
+  - Cut-out works after fixing its working folder.
+  - Image→3D (Hunyuan) and Motion (HY-Motion) jobs both passed, then were removed: the owner wants the app 2D only.
+  - The Qwen-Image-Edit test is running (slow model, >8 min so far).
+  - In progress, not yet committed: two-LoRA stacking and trigger words looked up by file hash.
+- **LoRAs.** The owner picked 13 style LoRAs from 30 previews, plus 4 from an adult list.
+  - 4 previews were withdrawn because their samples showed childlike or youthful figures.
+  - Hugging Face: 2 fetched (Technically-Color, 3D MMORPG). The third was a byte-identical duplicate of sk_anime and was removed.
+  - Civitai: the API returns 401 without sign-in, so the owner is downloading 14 files in their browser; an "Import LoRAs from Downloads" button picks them up.
+- **GitHub:** `main` pushed at the owner's request (7e52aff), including the Astra handover `docs/reviews/STATUS_FOR_ASTRA_2026-12-16_evening.md`.
+- **Background:** StdGEN weights re-fetch still running (9.5 GB). GPU: busy with the edit test.
+- **Scores:** unchanged; no new owner-approved 3D work.

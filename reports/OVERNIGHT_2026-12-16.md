@@ -207,3 +207,12 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   VRoid's unlit materials) tinted jacket and shorts navy. Views in reports/characters/pilot_h017/vroid_02/views.
   Remaining gaps: jacket closed (concept open over white crop top), no collar/patches/belt/holster, hair longer
   than concept with eye-covering bangs, modern VRoid face, boots lack red trim, materials unlit.
+- 11:32 Owner: "Fix hair and jacket", then: Blender is the primary character-authoring environment, VRoid
+  optional and must not constrain the art direction; pick bases by visual fit and deformation; keep editable
+  sources; validate by renders and Godot playback; keep distinctive concept features. Recorded in
+  assets/specs/h017.json (authoring + distinctive_features_to_keep) and memory.
+  H-017 pilot 3: VRoid side-swept spiky-bang hair; new tools/blender/garment_edit.py opens the jacket (VRoid deletes
+  body under clothes, so the front panel becomes an inset white tank rather than a hole), whitens the body-painted
+  inner top, tints navy; saves character.blend. Lapel edges stair-stepped; collar, patches, belt, holster, red boot
+  trim, OVA face still missing. GPU idle by choice (breadth battery stays paused per Astra/owner).
+  Downloads: HY-Motion, CLIP-L, Qwen3-8B done; UniRig clone failed (HTTP2), StdGEN still downloading.

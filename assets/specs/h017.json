@@ -2,13 +2,29 @@
   "id": "H-017",
   "name_placeholder": "courier",
   "status": "pilot (owner approved start 2026-12-16)",
-  "concept": {"path": "reports/concepts/battery_20261216/hero/H-017.png", "sha256": "d79c194b6ec322c8448c5f3964f8df4b8dd77f65100044799695b42b15146c8e",
-              "recipe": "Z-Image Turbo q8, no LoRA, 90s OVA prompt, seed 998594022"},
-  "template": {"path": "assets/characters/heroine_base.glb", "sha256": "7904fdc1473a331c979af6f88f091b66438ecc029e01b29b74a5be6dd99896da",
-               "source": "Seed-san by VirtualCast, Inc. (vrm-c/vrm-specification)",
-               "license": "VRM Public License 1.0: modification, redistribution and commercial use allowed, credit required",
-               "keep": ["skeleton and rest pose", "head mesh with 44 expression shape keys", "body topology and weights"],
-               "remove": ["backpack", "robot arm", "gauntlet", "bone-display icosphere", "backpack/robot materials on the body mesh"]},
+  "concept": {
+    "path": "reports/concepts/battery_20261216/hero/H-017.png",
+    "sha256": "d79c194b6ec322c8448c5f3964f8df4b8dd77f65100044799695b42b15146c8e",
+    "recipe": "Z-Image Turbo q8, no LoRA, 90s OVA prompt, seed 998594022"
+  },
+  "template": {
+    "path": "assets/characters/heroine_base.glb",
+    "sha256": "7904fdc1473a331c979af6f88f091b66438ecc029e01b29b74a5be6dd99896da",
+    "source": "Seed-san by VirtualCast, Inc. (vrm-c/vrm-specification)",
+    "license": "VRM Public License 1.0: modification, redistribution and commercial use allowed, credit required",
+    "keep": [
+      "skeleton and rest pose",
+      "head mesh with 44 expression shape keys",
+      "body topology and weights"
+    ],
+    "remove": [
+      "backpack",
+      "robot arm",
+      "gauntlet",
+      "bone-display icosphere",
+      "backpack/robot materials on the body mesh"
+    ]
+  },
   "design": {
     "height_m": 1.68,
     "hair": "black with navy highlights, shoulder-blade length, heavy bangs, one swept-up spiky lock at the crown",
@@ -26,5 +42,17 @@
     "2 full body: coherent silhouette, separate limbs, intentional materials, no holes or smears in neutral 360 views",
     "3 in game: idle, run, jump, landing and signature move with no sustained hand-through-body or foot skating"
   ],
-  "acceptance": "owner approval tied to the sha256 of the reviewed file; numeric diagnostics are not acceptance"
+  "acceptance": "owner approval tied to the sha256 of the reviewed file; numeric diagnostics are not acceptance",
+  "authoring": {
+    "owner_decision_2026_12_16": "Blender is the primary character-authoring environment. VRoid is optional and must not constrain the approved art direction. Use licensed third-party bases, rigs and compatible components where they reduce work. Choose the starting asset by visual fit and deformation quality, not ease of generation. Preserve editable source files and validate changes through rendered views and Godot playback. Do not replace distinctive concept features with convenient defaults.",
+    "distinctive_features_to_keep": [
+      "spiky swept-up front lock and side-swept bangs, black-navy, shoulder-blade length",
+      "sharp 90s OVA eyes, visible nose and mouth line",
+      "navy cropped bomber worn OPEN, high stand-up collar, shoulder straps, chest patch, red arm patch",
+      "white crop tank",
+      "navy shorts with belt, buckle and hip holster",
+      "dark grey lace-up combat boots with red laces/trim",
+      "athletic thighs"
+    ]
+  }
 }

@@ -157,3 +157,7 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Qwen-Edit turnarounds x9. StdGEN weights downloading. Owner starred 15 concepts (all OVA-leaning, mostly
   Turbo+anime LoRA): concept stage now has owner approval.
   Strict scores: concept 50, turnaround 10, shape 25, proportions 20, texture 18, rig 20, motion 20, in-game 20.
+- 09:30 PAUSED at owner request (commute). Froze (SIGSTOP) every job I started: character battery (72/400),
+  TRELLIS.2 shape-only on H-018 A-pose (holds GPU lock), Qwen-Edit turnaround queue, StdGEN weight download,
+  UniRig/finetune downloads. Hourly report cron deleted. Resume: kill -CONT on the PIDs in the scratchpad file
+  paused_pids.txt (31777 32587 35590 39640 43222 43314 43504 43512 43561 43625); stalled downloads resume with curl -C.

@@ -493,7 +493,13 @@ class H(BaseHTTPRequestHandler):
 def main():
     threading.Thread(target=worker, daemon=True).start()
     threading.Thread(target=idle_unloader, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    except OSError:
+        # already running (e.g. launched twice): just show it
+        print(f"Neon Studio is already running on http://127.0.0.1:{PORT}; opening it.", flush=True)
+        subprocess.Popen(["open", f"http://127.0.0.1:{PORT}"])
+        return
     print(f"Neon Studio on http://127.0.0.1:{PORT}  (outputs: {OUT})", flush=True)
     if "--no-browser" not in sys.argv:
         subprocess.Popen(["open", f"http://127.0.0.1:{PORT}"])

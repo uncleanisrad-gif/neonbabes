@@ -9,7 +9,7 @@ It opens http://127.0.0.1:7860. Close the Terminal window to stop it.
 | Tab | Model | Typical time (M5 Max) |
 |---|---|---|
 | Create | Z-Image Turbo (default) / Z-Image base / Qwen-Image 2512, plus any LoRA | Turbo: ~6 s load, then 12–19 s per image |
-| Edit | Qwen-Image-Edit 2511 (change a picture with words) | 2–4 min |
+| Edit | Qwen-Image-Edit 2511 (change a picture with words) | ~9 min at 30 steps (try 15–20 steps) |
 | Cut out | RMBG background removal (Hunyuan's remover) | ~20 s |
 
 - Outputs: `reports/studio/<date>/` (git-ignored), each with a `.json` sidecar holding prompt, seed and settings.
@@ -20,6 +20,8 @@ It opens http://127.0.0.1:7860. Close the Terminal window to stop it.
 - New LoRAs: put `.safetensors` in `tools/local_ai/models/loras/zimage/` (or `qwen/`), or download them to
   `~/Downloads` and press **Import LoRAs from Downloads**. `MANIFEST.json` in that folder records source and SHA-256.
   Civitai downloads need the owner's Civitai sign-in; Hugging Face ones do not.
+- Two LoRAs can be stacked (e.g. a style plus an anatomy or character LoRA). Trigger words are looked up on Civitai
+  by the file's SHA-256 (no account needed) and added to the prompt automatically; untick to write them yourself.
 - "Keep it safe-for-work" is a toggle (on by default for game assets). "child, loli, underage" is always in the
   negative prompt and cannot be switched off.
 

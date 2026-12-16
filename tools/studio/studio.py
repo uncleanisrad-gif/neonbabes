@@ -49,10 +49,53 @@ def presets():
     return json.loads((HERE / "presets.json").read_text())
 
 
+def lora_info():
+    """{'zimage/x.safetensors': {name, trigger[], base, page}} from each family's MANIFEST.json."""
+    info = {}
+    for man in (AI / "models/loras").glob("*/MANIFEST.json"):
+        try:
+            for r in json.loads(man.read_text()):
+                if r.get("file"):
+                    info[f"{man.parent.name}/{r['file']}"] = r
+        except Exception:
+            pass
+    return info
+
+
 def loras():
-    """Every LoRA file under models/loras/<family>/, e.g. 'zimage/sk_anime_style_v1.0.safetensors'."""
-    base = AI / "models/loras"
-    return sorted(str(p.relative_to(base)) for p in base.glob("*/*.safetensors"))
+    """Every LoRA under models/loras/<family>/ with its friendly name and trigger words."""
+    base, info = AI / "models/loras", lora_info()
+    out = []
+    for p in sorted(base.glob("*/*.safetensors")):
+        k = str(p.relative_to(base))
+        r = info.get(k, {})
+        out.append({"path": k, "name": r.get("name") or p.stem, "trigger": r.get("trigger") or [],
+                    "base": r.get("base"), "page": r.get("page")})
+    return out
+
+
+def civitai_lookup(sha):
+    """Name / trigger words for a LoRA file by its SHA-256 (public Civitai endpoint, no account)."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(f"https://civitai.com/api/v1/model-versions/by-hash/{sha}",
+                                     headers={"User-Agent": "neon-studio/1.0"})
+        v = json.load(urllib.request.urlopen(req, timeout=30))
+        return {"name": (v.get("model") or {}).get("name") or v.get("name"), "version": v.get("name"),
+                "trigger": v.get("trainedWords") or [], "base": v.get("baseModel"),
+                "page": f"https://civitai.com/models/{v.get('modelId')}?modelVersionId={v.get('id')}"}
+    except Exception:
+        return {}
+
+
+def selected_loras(s, fam):
+    """[(path, scale)] from settings: lora/lora_scale and lora2/lora2_scale; other-family LoRAs dropped."""
+    out = []
+    for k, ks in (("lora", "lora_scale"), ("lora2", "lora2_scale")):
+        path = s.get(k) or ""
+        if path and path.startswith(fam + "/") and path not in [x[0] for x in out]:
+            out.append((path, round(float(s.get(ks, 0.7)), 2)))
+    return out
 
 
 def day_dir():
@@ -101,8 +144,8 @@ class ZWorker:
                 self.proc.kill()
         self.proc, self.key = None, None
 
-    def ensure(self, eng_name, eng, lora, scale, job):
-        key = (eng_name, lora, round(float(scale), 2))
+    def ensure(self, eng_name, eng, lset, job):
+        key = (eng_name, tuple(lset))
         if self.proc and self.proc.poll() is None and self.key == key:
             return
         self.stop()
@@ -110,9 +153,9 @@ class ZWorker:
                 "--quantize", "8"]
         if eng.get("guidance") is not None:
             argv += ["--guidance", str(eng["guidance"]), "--negative-prompt", ""]
-        if lora:
-            argv += ["--lora", str(AI / "models/loras" / lora), str(scale)]
-        job["log"].append(f"loading {eng_name}{' + ' + lora if lora else ''} (first image is slower)")
+        for path, sc in lset:
+            argv += ["--lora", str(AI / "models/loras" / path), str(sc)]
+        job["log"].append(f"loading {eng_name}{''.join(' + ' + p.split('/')[-1] for p, _ in lset)} (first image is slower)")
         self.proc = subprocess.Popen([str(PY_IMAGES), "-I", str(HERE / "zimage_server.py"),
                                       json.dumps({"engine": eng["persistent"], "argv": argv})],
                                      cwd=AI, env=env(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -155,7 +198,13 @@ def idle_unloader():
 def build_prompt(p, s):
     cat = p["categories"].get(s.get("category", "free"), p["categories"]["free"])
     subject = s.get("subject", "").strip()
-    parts = [cat["template"].format(x=subject).strip(" ,")]
+    parts = []
+    if s.get("use_triggers", True):
+        info = lora_info()
+        fam = p["engines"].get(s.get("engine", "turbo"), {}).get("lora_dir", "zimage")
+        for path, _ in selected_loras(s, fam):
+            parts += [w for w in (info.get(path, {}).get("trigger") or [])[:2] if w and w not in parts]
+    parts.append(cat["template"].format(x=subject).strip(" ,"))
     style = p["styles"].get(s.get("style", "none"), {}).get("text", "")
     extra = s.get("extra", "").strip()
     for x in (style, extra, cat.get("tail", "")):
@@ -190,11 +239,7 @@ def job_image(job):
     p, s = presets(), job["settings"]
     eng_name = s.get("engine", "turbo")
     eng = p["engines"][eng_name]
-    lora = s.get("lora") or ""
-    if lora and not lora.startswith(eng["lora_dir"] + "/"):
-        job["log"].append(f"LoRA {lora} is for another model family; ignored")
-        lora = ""
-    scale = float(s.get("lora_scale", 0.7))
+    lset = selected_loras(s, eng["lora_dir"])
     w, h = (int(x) for x in s.get("size", p["sizes"][p["categories"].get(s.get("category"), {}).get("size", "portrait")]))
     prompt = s.get("prompt_override", "").strip() or build_prompt(p, s)
     neg = build_negative(p, s)
@@ -211,7 +256,7 @@ def job_image(job):
         t0 = time.time()
         if eng.get("persistent") and not init:
             with LOCK, GpuLock():
-                ZW.ensure(eng_name, eng, lora, scale, job)
+                ZW.ensure(eng_name, eng, lset, job)
                 r = ZW.run({"prompt": prompt, "seed": seed, "width": w, "height": h, "output": str(out),
                             "steps": steps, "negative": neg if eng.get("guidance") is not None else None})
             if not r.get("ok"):
@@ -222,15 +267,14 @@ def job_image(job):
                     "--output", out]
             if eng.get("guidance") is not None:
                 argv += ["--guidance", eng["guidance"], "--negative-prompt", neg]
-            if lora:
-                argv += ["--lora", AI / "models/loras" / lora, scale]
+            for path, sc in lset:
+                argv += ["--lora", AI / "models/loras" / path, sc]
             if init:
                 argv += ["--image-path", ROOT / init, "--image-strength", float(s.get("init_strength", 0.6))]
             with LOCK:
                 ZW.stop()  # free memory for the one-off model
             run_cmd(job, argv, AI)
-        meta = {"kind": "image", "prompt": prompt, "negative": neg, "seed": seed, "engine": eng_name, "lora": lora,
-                "lora_scale": scale if lora else None, "size": [w, h], "steps": steps, "settings": s,
+        meta = {"kind": "image", "prompt": prompt, "negative": neg, "seed": seed, "engine": eng_name, "loras": lset, "size": [w, h], "steps": steps, "settings": s,
                 "seconds": round(time.time() - t0, 1), "created": datetime.now().isoformat(timespec="seconds")}
         sidecar(out, meta)
         job["outputs"].append(str(out.relative_to(ROOT)))
@@ -335,10 +379,24 @@ def import_loras():
         shutil.move(str(f), dest)
         man = dest.parent / "MANIFEST.json"
         rows = json.loads(man.read_text()) if man.exists() else []
-        rows.append({"file": dest.name, "mb": round(st.st_size / 1e6, 1), "source": "owner download (~/Downloads)",
-                     "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(), "imported": datetime.now().isoformat(timespec="seconds")})
+        sha = hashlib.sha256(dest.read_bytes()).hexdigest()
+        rows.append(dict({"file": dest.name, "mb": round(st.st_size / 1e6, 1), "source": "owner download (~/Downloads)",
+                          "sha256": sha, "imported": datetime.now().isoformat(timespec="seconds")}, **civitai_lookup(sha)))
         man.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
         moved.append(f"{fam}/{dest.name}")
+    # describe LoRAs that were copied in by hand
+    for fam_dir in (AI / "models/loras").iterdir():
+        if not fam_dir.is_dir():
+            continue
+        man = fam_dir / "MANIFEST.json"
+        rows = json.loads(man.read_text()) if man.exists() else []
+        known = {r.get("file") for r in rows}
+        for f in fam_dir.glob("*.safetensors"):
+            if f.name not in known:
+                sha = hashlib.sha256(f.read_bytes()).hexdigest()
+                rows.append(dict({"file": f.name, "mb": round(f.stat().st_size / 1e6, 1), "source": "copied in by hand",
+                                  "sha256": sha}, **civitai_lookup(sha)))
+        man.write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     return {"moved": moved}
 
 

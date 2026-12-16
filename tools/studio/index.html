@@ -44,6 +44,10 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
   <div><label>Size</label><select id="size"></select></div></div>
  <div class="row"><div><label>LoRA (style add-on)</label><select id="lora"></select></div>
   <div style="flex:.45"><label>LoRA strength</label><input id="lora_scale" type="number" step="0.05" min="0" max="1.5"></div></div>
+ <div class="row"><div><label>Second LoRA (optional, e.g. anatomy or character)</label><select id="lora2"></select></div>
+  <div style="flex:.45"><label>Strength</label><input id="lora2_scale" type="number" step="0.05" min="0" max="1.5" value="0.6"></div></div>
+ <div class="hint" id="trig"></div>
+ <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="use_triggers" checked style="width:auto"> Add the LoRAs' trigger words to the prompt automatically</label>
  <div class="row"><div><label>How many</label><input id="count" type="number" min="1" max="32"></div>
   <div><label>Seed (blank = random)</label><input id="seed" placeholder="random"></div>
   <div><label>Steps (blank = default)</label><input id="steps" placeholder="auto"></div></div>
@@ -96,16 +100,23 @@ async function init(){
  opts($('engine'),CFG.engines,(k,v)=>v.label);opts($('size'),CFG.sizes,(k,v)=>`${k} ${v[0]}×${v[1]}`);
  $('category').value=d.category;$('style').value=d.style;$('engine').value=d.engine;$('lora_scale').value=d.lora_scale;
  $('count').value=d.count;$('keep_sfw').checked=d.keep_sfw;$('negative').value=CFG.negative_base;
- c._loras=c.loras;window.LORAS=c.loras;fillLoras();$('lora').value=d.lora;onCat();
+ c._loras=c.loras;window.LORAS=c.loras;fillLoras();$('lora').value=d.lora;showTrig();onCat();
 
  prefs();refresh();setInterval(refresh,3000)}
-function fillLoras(){const fam=CFG.engines[$('engine').value].lora_dir,cur=$('lora').value;
- $('lora').innerHTML='<option value="">none</option>'+LORAS.filter(l=>l.startsWith(fam+'/')).map(l=>`<option value="${l}">${l.split('/')[1].replace('.safetensors','')}</option>`).join('');
- if([...$('lora').options].some(o=>o.value==cur))$('lora').value=cur}
+function fillLoras(){const fam=CFG.engines[$('engine').value].lora_dir;
+ for(const id of ['lora','lora2']){const cur=$(id).value;
+  $(id).innerHTML='<option value="">none</option>'+LORAS.filter(l=>l.path.startsWith(fam+'/')).sort((a,b)=>a.name.localeCompare(b.name)).map(l=>`<option value="${l.path}">${l.name.slice(0,60)}</option>`).join('');
+  if([...$(id).options].some(o=>o.value==cur))$(id).value=cur}
+ showTrig()}
+function showTrig(){const t=['lora','lora2'].map(id=>LORAS.find(l=>l.path==$(id).value)).filter(Boolean)
+  .map(l=>`<b>${l.name.slice(0,40)}</b>: ${l.trigger.length?'trigger "'+l.trigger.slice(0,2).join('", "')+'"':'no trigger word'}${l.page?` · <a href="${l.page}" target="_blank" style="color:#8cf">page</a>`:''}`);
+ $('trig').innerHTML=t.join('<br>')}
+['lora','lora2'].forEach(id=>$(id).addEventListener('change',()=>{showTrig();prompt()}));
+['lora_scale','lora2_scale','use_triggers'].forEach(id=>$(id).addEventListener('input',prompt));
 function onCat(){const c=CFG.categories[$('category').value];$('size').value=c.size;$('example').textContent=c.example?'Example: '+c.example:'';prompt()}
 $('category').onchange=onCat;$('engine').onchange=()=>{fillLoras();prompt()};
 function settings(){return{category:$('category').value,subject:$('subject').value,style:$('style').value,extra:$('extra').value,
- engine:$('engine').value,size:CFG.sizes[$('size').value],lora:$('lora').value,lora_scale:+$('lora_scale').value,count:+$('count').value,
+ engine:$('engine').value,size:CFG.sizes[$('size').value],lora:$('lora').value,lora_scale:+$('lora_scale').value,lora2:$('lora2').value,lora2_scale:+$('lora2_scale').value,use_triggers:$('use_triggers').checked,count:+$('count').value,
  seed:$('seed').value,steps:$('steps').value,negative:$('negative').value,keep_sfw:$('keep_sfw').checked,
  prompt_override:$('prompt_override').style.display=='none'?'':$('prompt_override').value,init_image:INIT,init_strength:+$('init_strength').value}}
 let pt;function prompt(){clearTimeout(pt);pt=setTimeout(async()=>{const r=await api('/api/prompt?s='+encodeURIComponent(JSON.stringify(settings())));
@@ -144,8 +155,8 @@ function draw(){const g=GAL.filter(x=>FILTER=='all'||(FILTER=='star'?x.starred:x
  $('gallery').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,g[b.dataset.i]))}
 function tab(p){document.querySelector(`.tab[data-p="${p}"]`).click()}
 function act(a,x){const s=(x.meta||{}).settings||{};
- if(a=='remix'||a=='vary'){tab('create');for(const k of['category','subject','style','extra','engine','lora','lora_scale','negative'])if(s[k]!==undefined)$(k).value=s[k];
-  fillLoras();if(s.lora)$('lora').value=s.lora;$('seed').value=a=='vary'?x.meta.seed:'';$('count').value=a=='vary'?1:CFG.defaults.count;prompt()}
+ if(a=='remix'||a=='vary'){tab('create');for(const k of['category','subject','style','extra','engine','lora_scale','lora2_scale','negative'])if(s[k]!==undefined)$(k).value=s[k];
+  fillLoras();$('lora').value=s.lora||'';$('lora2').value=s.lora2||'';showTrig();$('seed').value=a=='vary'?x.meta.seed:'';$('count').value=a=='vary'?1:CFG.defaults.count;prompt()}
  if(a=='edit'){tab('edit');setEdit(x.path)}if(a=='i2i'){tab('create');setInit(x.path)}if(a=='cut'){tab('cutout');setCut(x.path)}if(a=='reveal')api('/api/reveal',{path:x.path})}
 function prefs(){const P=CFG.preferences_note||'';$('prefbody').innerHTML=document.getElementById('preftext').innerHTML}
 init();

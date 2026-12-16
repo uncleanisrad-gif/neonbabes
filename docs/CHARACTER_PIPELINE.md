@@ -1,5 +1,39 @@
 # Original heroines, by script
 
+## Heroine production decision — 2026-12-16 (supersedes the 2026-12-15 decision below)
+
+Owner, 2026-12-16: Blender is the primary character-authoring environment; VRoid is optional and must not
+constrain the approved art direction. Use licensed third-party bases, rigs and compatible components where they
+reduce work; choose the starting asset by visual fit and deformation quality, not ease of generation; keep
+editable sources; validate through rendered views and Godot playback; never replace distinctive concept
+features with convenient defaults. Astra's pipeline reset (docs/reviews/astra_2026-12-16/CLAUDE_CHARACTER_PIPELINE_RESET.md)
+reports a first-heroine budget ceiling of CNY 2,000 for purchased assets, no commissioned modelling; the owner
+buys, Claude never does.
+
+- Prefer a near-matching, editable, rigged anime character plus compatible parts over a generic base.
+- Solve head and hair first; then clothing as separate parts; then motion.
+- Keep import validity, deformation validity and visual acceptance separate; a successful export is not a
+  passed heroine. Whole-character image-to-3D stays a research branch.
+- Purchased sources live outside the public repository (`~/neonbabes_private/heroine_01/`), with store URL,
+  licence and hashes recorded there. Godot intake copies are git-ignored.
+- Do not promise unattended ten-minute creation of the first production heroine.
+
+Tools (Blender `--python-exit-code 1`, all write new run folders):
+
+| Step | Script |
+|---|---|
+| Baseline intake of a purchased source (inventory, neutral sheets, Godot import + capture) | `tools/characters/intake.py SOURCE NAME` |
+| Inventory only | `tools/characters/inspect_source.py` |
+| Garment edits (open a jacket, split/recolour atlas regions) | `tools/blender/garment_edit.py` |
+| Fitted, skinned costume parts (belts, collars, trims, buckles, holsters) | `tools/blender/add_parts.py` |
+| Retarget clips between rigs by bone direction | `tools/blender/retarget.py` + `tools/characters/retarget_maps/` |
+| Lit, game-ready materials (alpha clip only where used) | `tools/blender/game_materials.py` |
+| Neutral review renders / sheets | `tools/blender/review_views.py`, `tools/characters/views_sheet.py` |
+
+The VRoid H-017 pilot (reports/characters/pilot_h017/) is kept as a control, not a foundation.
+
+## Earlier decision (2026-12-15, superseded where it conflicts)
+
 Owner decision (2026-12-15): the three heroines are **original designs**, made by script with the
 local AI toolkit (`tools/local_ai`), not customised third-party base models and not by operating apps on screen.
 

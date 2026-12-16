@@ -15,3 +15,5 @@ reports/*
 
 # H-017 VRoid pilot export (VRM licence metadata left at restrictive defaults; not for the public repo)
 assets/characters/candidates/h017_pilot*
+# Baseline intake copies of third-party characters (licences vary; never public)
+assets/characters/candidates/intake_*

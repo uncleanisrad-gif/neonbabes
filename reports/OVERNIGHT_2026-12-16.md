@@ -196,3 +196,4 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   Shape: adult proportions, clean surfaces, clear 90s-OVA face, readable hair locks/ponytail, earrings, arms free of
   the body: best character sculpt in the project so far. But a different design (gown, ponytail, heels), one fused
   statue, body under the gown absent. Useful as a quality bar and, if free, as a shape backend for H-017.
+- 11:02 Miora identified: Tencent's agentic creative studio (freemium per directories); terms page needs the web app, unverified. Provenance in miora_input/provenance.json.

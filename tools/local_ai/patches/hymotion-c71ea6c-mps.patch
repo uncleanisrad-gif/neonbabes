@@ -1,0 +1,32 @@
+diff --git a/hymotion/utils/t2m_runtime.py b/hymotion/utils/t2m_runtime.py
+index 2d5faff..b9ed91c 100644
+--- a/hymotion/utils/t2m_runtime.py
++++ b/hymotion/utils/t2m_runtime.py
+@@ -125,7 +125,10 @@ class T2MRuntime:
+                 network_module=config["network_module"],
+                 network_module_args=config["network_module_args"],
+             )
+-            device = torch.device("cpu")
++            # Apple GPU when available (patch: tools/local_ai/patches/hymotion-c71ea6c-mps.patch);
++            # HY_MOTION_DEVICE=cpu still forces the CPU.
++            use_mps = torch.backends.mps.is_available() and os.environ.get("HY_MOTION_DEVICE", "") != "cpu"
++            device = torch.device("mps" if use_mps else "cpu")
+             pipeline.load_in_demo(
+                 self.ckpt_name,
+                 build_text_encoder=not self.skip_text,
+diff --git a/hymotion/utils/type_converter.py b/hymotion/utils/type_converter.py
+index 9f1d02a..4b18cd6 100644
+--- a/hymotion/utils/type_converter.py
++++ b/hymotion/utils/type_converter.py
+@@ -16,7 +16,7 @@ def get_module_device(module: nn.Module) -> torch.device:
+     except StopIteration:
+         raise ValueError("The input module should contain parameters.")
+ 
+-    if next(module.parameters()).is_cuda:
+-        return torch.device(next(module.parameters()).get_device())
+-
+-    return torch.device("cpu")
++    param = next(module.parameters())
++    if param.is_cuda:
++        return torch.device(param.get_device())
++    return param.device  # cpu or mps (Apple GPU)

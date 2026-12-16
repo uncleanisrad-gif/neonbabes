@@ -27,6 +27,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, out = Path(argv[0]).resolve(), Path(argv[1]).resolve()
@@ -65,6 +66,17 @@ bm.from_mesh(ob.data)
 for rule in spec.get("open_front", []):
     mi = slot_index(rule["material"])
     zt, zb = rule["z_top"], rule["z_bottom"]
+    if rule.get("bisect", True):
+        # Cut the garment along both lapel lines first, so the opening has straight edges instead of
+        # following the mesh's face boundaries (which gives a stair-step outline).
+        for sx in (1, -1):
+            p0 = Vector((sx * rule["half_width_top"], 0, zt))
+            p1 = Vector((sx * rule["half_width_bottom"], 0, zb))
+            normal = (p1 - p0).cross(Vector((0, 1, 0))).normalized()
+            front = [f for f in bm.faces if f.material_index == mi and f.calc_center_median().y < rule["front_y_max"] + 0.02]
+            geom = list({e for f in front for e in f.edges}) + front + list({v for f in front for v in f.verts})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=normal)
+        bm.faces.ensure_lookup_table()
     doomed = []
     for f in bm.faces:
         if f.material_index != mi:

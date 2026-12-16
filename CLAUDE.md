@@ -26,8 +26,14 @@ docs/history as evidence, not current execution requests.
 - **Owner decision (2026-12-16, via GPT Astra's review and prototype handoff, which the owner forwarded with
   "begin addressing Astra's changes"): third-party templates are allowed** for character/asset bases, topology
   and rigs, adapted to the approved original designs. This supersedes the earlier template rejection. Record
-  source, version, licence and attribution; free sources only (no purchases). Validate deformation and Godot
-  rendering before promotion.
+  source, version, licence and attribution. Validate deformation and Godot rendering before promotion.
+- **Owner decision (2026-12-16, "Please change rules to allow third party assets"): purchased third-party
+  assets are allowed** (e.g. Taobao character, hair, outfit and animation packs; Astra's reset reports a
+  first-heroine ceiling of CNY 2,000). The owner buys; Claude never purchases or pays. Prefer a near-matching,
+  editable, rigged character over a generic base; check that the licence permits modification and embedding in
+  a commercial game. Keep purchased sources and restricted derivatives outside the public repository
+  (`~/neonbabes_private/`), with store URL, licence and hashes recorded there; commit only what the licence
+  allows to be redistributed publicly. Blender is the primary character-authoring environment; VRoid is optional.
 
 - **Owner decision (2026-12-16, supersedes the hosted/GUI ban below where they conflict): free online
   services are allowed**, including research and driving the owner's browser/computer (e.g. Hunyuan 3D

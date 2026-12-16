@@ -60,8 +60,15 @@ def row_segments(mask, z, frame=None, outer=False):
         return []
     xs = np.flatnonzero(np.diff(np.r_[0, mask[r].astype(int), 0]))
     segs = [((xs[i] - res / 2) * px, (xs[i + 1] - res / 2) * px) for i in range(0, len(xs), 2)]
-    if outer and segs:  # skin masks have holes (eyes, brows): use the outermost extent
-        return [(segs[0][0], segs[-1][1])]
+    if outer and segs:  # skin masks have holes (eyes, brows, a strand): join gaps narrower than `outer` metres
+        gap = outer if isinstance(outer, float) else 1e9
+        merged = [list(segs[0])]
+        for a, b in segs[1:]:
+            if a - merged[-1][1] <= gap:
+                merged[-1][1] = b
+            else:
+                merged.append([a, b])
+        return [tuple(m) for m in merged]
     return segs
 
 
@@ -104,7 +111,7 @@ for part in design["parts"]:
     if kind == "z":
         pending = []
         for z in np.linspace(part["z"][0], part["z"][1], part["rings"]):
-            outer = part.get("mask") == "skin"
+            outer = part.get("mask") == "skin" and float(part.get("skin_gap", 1e9))
             ty = -part.get("pick_y", 0.0) if part.get("pick_y") != "largest" else "largest"
             fx = sy = None
             for vw in dict.fromkeys([part.get("view", "body"), "body"]):  # close-up first, body view outside it
@@ -149,6 +156,14 @@ for part in design["parts"]:
                     x0, x1 = -hw, hw
                 rings.insert(0, [x0, x1, rings[0][2], rings[0][3], z])
         rings.sort(key=lambda r: r[4])
+        k = int(part.get("median", 0))  # running median of half-widths: removes spikes such as ears
+        if k > 1 and len(rings) > k:
+            hw = np.array([(r[1] - r[0]) / 2 for r in rings])
+            cx = np.array([(r[1] + r[0]) / 2 for r in rings])
+            pad = np.pad(hw, k // 2, mode="edge")
+            med = np.array([np.median(pad[i:i + k]) for i in range(len(hw))])
+            for r, c, m in zip(rings, cx, med):
+                r[0], r[1] = float(c - m), float(c + m)
     elif kind == "line":
         p0, p1 = np.array(part["p0"], float), np.array(part["p1"], float)
         axis = (p1 - p0) / np.linalg.norm(p1 - p0)

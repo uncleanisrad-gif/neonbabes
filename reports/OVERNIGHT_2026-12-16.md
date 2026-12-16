@@ -238,3 +238,16 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
 - HY-Motion environment install failed twice on network/DNS errors; weights are present. StdGEN fetch finished with
   2 files failed (multiview unet and vae). Both to retry when the network is stable.
 - GPU idle by decision: the breadth battery stays paused (Astra reset + owner); calibration runs on CPU/Blender.
+
+## 14:22 CST hourly report (a usage-limit pause interrupted the 14:07 slot)
+
+- Second calibration reference: McPato "Khaterine" (PS2-era anime, CC BY 4.0, 7,584 tris, 68 bones), kept private.
+  Lessons applied from the start: first rebuild already front dE 5.5, back 2.8, IoU 0.97 (the first reference
+  needed ten versions to get there). Her skin-coloured elf ears broke face measurement; fixed by joining only
+  small skin gaps plus a running median of face widths (khat_v02/v03). The front of the face is now right; 3/4
+  head still smeared (dE 17) -> authored face topology is the next real step, as docs/CALIBRATION.md says.
+- Taobao pack finished (95 GB, 10 zips + "A2_Alt_Patreon" scene): all fan-art/Patreon files of existing game
+  characters. Unusable; nothing copied or unpacked.
+- Network back: HY-Motion environment install retried (background); StdGEN weights re-fetch started (8 weight files
+  had failed, not 2 as reported at 13:03).
+- GPU: idle until HY-Motion installs; then walk/run/idle generation for the rejected motion stage.

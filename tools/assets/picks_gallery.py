@@ -54,9 +54,10 @@ h2{color:#ffc85a;margin:18px 4px 8px}
 .pb{position:absolute;top:8px;left:8px;background:#ffc85a;color:#111;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px}
 #bar{position:sticky;top:0;background:#141418ee;padding:8px 4px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button{background:#ffc85a;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
-#picks{color:#ffc85a;font-family:monospace}
+#picks{flex:1;min-width:240px;height:38px;background:#1f1f26;color:#ffc85a;border:1px solid #444;border-radius:6px;font:13px monospace;padding:6px}
+#ok{color:#8f8}
 </style></head><body>
-<div id="bar"><button onclick="copyPicks()">Copy my picks</button><span id="n"></span><span id="picks"></span></div>
+<div id="bar"><button onclick="copyPicks()">Copy my picks</button><span id="n"></span><textarea id="picks" readonly onclick="this.select()"></textarea><span id="ok"></span></div>
 <div id="root"></div>
 <script>
 const items = ITEMS, names = NAMES, order = ORDER, before = new Set(PICKED);
@@ -77,8 +78,15 @@ for (const k of order) {
   }
 }
 function upd() { const l = [...on].sort(); localStorage.setItem(key, JSON.stringify(l));
-  document.getElementById("n").textContent = l.length + " starred"; document.getElementById("picks").textContent = l.join(", "); }
-function copyPicks() { navigator.clipboard.writeText([...on].sort().join(", ")); }
+  document.getElementById("n").textContent = l.length + " starred"; document.getElementById("picks").value = l.join(", "); }
+function copyPicks() {
+  // Clipboard API is often blocked in sandboxed previews: fall back to selecting the box + execCommand.
+  const t = document.getElementById("picks"), ok = document.getElementById("ok");
+  t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+  let done = false; try { done = document.execCommand("copy"); } catch (e) {}
+  if (!done && navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => ok.textContent = "copied", () => {});
+  ok.textContent = done ? "copied" : "selected: press Cmd+C / long-press Copy";
+}
 upd();
 </script></body></html>"""
 html = (HTML.replace("ITEMS", json.dumps(items)).replace("NAMES", json.dumps(NAMES))

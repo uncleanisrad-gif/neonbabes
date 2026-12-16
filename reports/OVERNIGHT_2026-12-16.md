@@ -161,3 +161,13 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   TRELLIS.2 shape-only on H-018 A-pose (holds GPU lock), Qwen-Edit turnaround queue, StdGEN weight download,
   UniRig/finetune downloads. Hourly report cron deleted. Resume: kill -CONT on the PIDs in the scratchpad file
   paused_pids.txt (31777 32587 35590 39640 43222 43314 43504 43512 43561 43625); stalled downloads resume with curl -C.
+- 10:35 GPT Astra review received (docs/reviews/astra_2026-12-16/ASTRA_REVIEW.md). Verified against code:
+  rig_tournament stale st_raw reuse + ignored export result; motion_check largest-mesh-only, weight-derived arm
+  mask, 0.08 local radius; reweight deletes all non-largest meshes; prep_static escalating weld to 0.8% of size;
+  asset_suite ignores cutout failure, feeds concept.png (not the cutout) to Hunyuan shape, sets ok=True after
+  validation errors; toon_materials drops normal/emission/alpha; make_heroine has no GPU lock and a 2 h total
+  deadline; turnaround/trellis2_shape resume by file presence; my score scale conflicts (log 100=PS2, brief
+  50=PS2). All confirmed. Not applied yet (owner approval pending).
+  TRELLIS.2 with our cutout (H-018, StdGEN A-pose, 1024_cascade, shape only): 189 s, real full-body shape
+  (0.68 x 0.22 x 1.0, 3.07 M tris): clean A-pose, readable hair/bust/dress/slit; shards at dress edges, one fused
+  mesh (no separate parts). Best local character shape so far. reports/characters/trellis2_apose/H-018/clay_sheet.png

@@ -27,13 +27,15 @@ ENGINES = {  # name: (exe, model, base-model, steps, guidance)
     "qwen": (".venvs/images/bin/mflux-generate-qwen", "models/modelscope/Qwen-Image-2512", "qwen-image", 30, 4.0),
 }
 # Ten-slot cycle per category: 6 turbo (2 with the anime LoRA), 2 Z-Image base, 2 Qwen-Image (1 with LoRA).
-MIX = [("turbo", "zlora"), ("turbo", "zlora"), ("turbo", None), ("turbo", "zlora"), ("zbase", None),
-       ("turbo", "zlora"), ("turbo", "zlora"), ("turbo", None), ("zbase", "zlora"), ("turbo", "zlora")]
-# v2 mix (2026-12-16, owner picks on the first 40): Turbo+anime LoRA picked 6/8, Turbo 2/18, Z-Image base 2/8,
-# Qwen-Image 0/6 -> Qwen dropped, LoRA on 7 of 10 (one slot tests it on Z-Image base).
+MIX = [("turbo", "zlora")] * 9 + [("zbase", "zlora")]
+# v3 mix (2026-12-16, owner picks on 67): Turbo+anime LoRA 11/26 starred (5/18 since v2), Turbo alone 2/24
+# (0/6 since v2), Z-Image base 2/10, Qwen 0/7 -> LoRA on everything; one slot keeps testing it on Z-Image base.
+# v1 mix: 6 Turbo (2 +LoRA) / 2 base / 2 Qwen (1 +LoRA). v2 mix: 7 of 10 with LoRA, no Qwen.
 LORAS = {"zlora": ("models/loras/zimage/sk_anime_style_v1.0.safetensors", 0.7),
          "qlora": ("models/loras/qwen/qwen-anime.safetensors", 0.8)}
 
+# v3 style cycle: OVA starred 7/15 (incl. ova2), marker 3/11, cel 2/8, jrpg 2/12 -> OVA on 3 of 5 slots.
+STYLE_CYCLE = ["ova", "marker", "ova2", "cel", "ova"]
 STYLES = {  # v2: owner picked ova 3/5, cel 2/4, marker 2/5, jrpg 2/6, ps2 1/5; ink/synth/toon 0/15 -> dropped
     "ova": "1990s anime OVA style, hand-painted cels, soft film grain",
     "cel": "cel-shaded anime game art, clean bold lineart, flat colour regions, crisp",
@@ -96,7 +98,7 @@ def plan(per):
         rows = []
         for n in range(1, per + 1):
             eng, lora = MIX[(n - 1) % len(MIX)]
-            style = styles[(n - 1 + (n - 1) // len(styles)) % len(styles)]
+            style = STYLE_CYCLE[(n - 1 + (n - 1) // len(STYLE_CYCLE)) % len(STYLE_CYCLE)]
             subj = subjects[(n * 7 + (n - 1) // len(subjects)) % len(subjects)]
             rows.append((cat, n, eng, lora, style, subj, rng.randrange(1, 2**31)))
         out[cat] = rows
@@ -235,6 +237,11 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    logged = {json.loads(l)["id"] for l in (out / "results.jsonl").read_text().splitlines()} \
+        if (out / "results.jsonl").exists() else set()
+    for png in out.glob("*/*.png"):
+        if png.stem not in logged:
+            png.unlink()  # orphan from an interrupted batch: no settings record, so regenerate it
     rows = plan(a.per)
     cats = [c for c in CATS if not a.only or c in a.only.split(",")]
     (out / "plan.json").write_text(json.dumps({"per": a.per, "wave": a.wave, "categories": cats,

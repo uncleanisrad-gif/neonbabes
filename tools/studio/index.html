@@ -23,6 +23,9 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
 .star{position:absolute;top:6px;right:6px;background:#000a;border:0;color:#ffc94d;font-size:18px;border-radius:6px;cursor:pointer;padding:1px 6px}
 .job{border-bottom:1px solid var(--line);padding:8px 0}.job .st{font-weight:600}.st.done{color:var(--ok)}.st.failed{color:var(--bad)}.st.running{color:var(--acc2)}
 .log{font:11px ui-monospace,monospace;color:var(--dim);white-space:pre-wrap;max-height:110px;overflow:auto}
+.pbar{height:10px;background:#2a2a36;border-radius:5px;overflow:hidden;margin:6px 0}.pbar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+#now{display:none;gap:14px;align-items:flex-start;background:#14141b;border-radius:10px;padding:12px;margin-bottom:12px}#now img{width:180px;border-radius:6px;background:#0c0c10}
+#down{display:none;background:#5a1d2b;color:#fff;padding:10px 16px;font-weight:600}
 #lightbox{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:8px}
 #lightbox img{max-width:94vw;max-height:86vh}#lightbox .meta{max-width:90vw;color:#ccc;font-size:12px;white-space:pre-wrap}
 .pref h3{margin:16px 0 6px;color:var(--acc2)}.pref td{padding:3px 10px 3px 0;vertical-align:top}.filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
@@ -31,6 +34,7 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
 <button class="tab on" data-p="create">Create</button><button class="tab" data-p="edit">Edit</button>
 <button class="tab" data-p="cutout">Cut out</button><button class="tab" data-p="prefs">Preferences &amp; tips</button>
 <span id="qbadge"></span></header>
+<div id="down">Neon Studio is not running. Double-click <b>Neon Studio.command</b> in the neonbabes folder, then reload this page.</div>
 <main>
 <div>
 <!-- CREATE -->
@@ -82,7 +86,9 @@ button.small{background:#2a2a36;color:var(--text);border:0;border-radius:6px;pad
  <button class="small" onclick="api('/api/open_folder',{})">open output folder</button>
  <button class="small" onclick="api('/api/import_loras',{}).then(r=>{alert(r.moved.length?'Imported:\n'+r.moved.join('\n'):'No new LoRA files in Downloads');location.reload()})">Import LoRAs from Downloads</button><div id="jobs"></div></div>
 </div>
-<div class="panel"><div class="filter"><b style="margin-right:8px">Gallery</b>
+<div class="panel"><div id="now"><img id="nowimg" alt=""><div style="flex:1"><b id="nowtitle"></b><div class="pbar"><div id="nowbar" style="width:0"></div></div><div class="hint" id="nowtxt"></div>
+ <button class="small" id="nowcancel">cancel</button></div></div>
+ <div class="filter"><b style="margin-right:8px">Gallery</b>
  <button class="small" data-f="all">all</button><button class="small" data-f="star">★ starred</button>
  <button class="small" data-f="image">images</button><button class="small" data-f="edit">edits</button><button class="small" data-f="cutout">cut-outs</button></div>
  <div class="grid" id="gallery"></div></div>
@@ -102,7 +108,7 @@ async function init(){
  $('count').value=d.count;$('keep_sfw').checked=d.keep_sfw;$('negative').value=CFG.negative_base;
  c._loras=c.loras;window.LORAS=c.loras;fillLoras();$('lora').value=d.lora;showTrig();onCat();
 
- prefs();refresh();setInterval(refresh,3000)}
+ prefs();refresh();setInterval(refresh,1000)}
 function fillLoras(){const fam=CFG.engines[$('engine').value].lora_dir;
  for(const id of ['lora','lora2']){const cur=$(id).value;
   $(id).innerHTML='<option value="">none</option>'+LORAS.filter(l=>l.path.startsWith(fam+'/')).sort((a,b)=>a.name.localeCompare(b.name)).map(l=>`<option value="${l.path}">${l.name.slice(0,60)}</option>`).join('');
@@ -130,12 +136,23 @@ function showIn(id,p,txt){const d=$(id);d.firstChild.textContent=p?'':txt;d.quer
 function setInit(p){INIT=p;$('initrow').style.display=p?'flex':'none';showIn('initdrop',p,'Drop / click to choose an image')}
 function setEdit(p){EDITIMG=p;showIn('editdrop',p,'Drop / click an image')}function setCut(p){CUTIMG=p;showIn('cutdrop',p,'Drop / click an image')}
 dropper('initdrop',setInit);dropper('editdrop',setEdit);dropper('cutdrop',setCut);
-async function submit(kind,s){if(!s)return;await api('/api/submit',{kind,settings:s});refresh()}
+async function submit(kind,s){if(!s)return;const b=document.activeElement;const old=b&&b.textContent;
+ try{await api('/api/submit',{kind,settings:s});if(b&&b.classList.contains('go')){b.textContent='Queued ✓';setTimeout(()=>b.textContent=old,1500)}}
+ catch(e){$('down').style.display='block'}refresh()}
 $('gen').onclick=()=>submit('image',settings());
 $('egen').onclick=()=>EDITIMG&&$('instruction').value?submit('edit',{image:EDITIMG,instruction:$('instruction').value,steps:+$('esteps').value,seed:$('eseed').value}):alert('Pick an image and write an instruction');
 $('cgen').onclick=()=>CUTIMG?submit('cutout',{image:CUTIMG}):alert('Pick an image');
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;draw()});
-async function refresh(){const [j,g]=await Promise.all([api('/api/jobs'),api('/api/gallery')]);
+let NOWID='';$('nowcancel').onclick=()=>NOWID&&api('/api/cancel',{id:NOWID});
+function fmt(s){s=Math.max(0,Math.round(s));return s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s'}
+async function refresh(){let j,g;try{[j,g]=await Promise.all([api('/api/jobs'),api('/api/gallery')]);$('down').style.display='none'}catch(e){$('down').style.display='block';$('qbadge').textContent='not running';return}
+ const run=j.find(x=>x.status=='running'),q=j.filter(x=>x.status=='queued').length;$('now').style.display=run?'flex':'none';
+ if(run){NOWID=run.id;const n=run.count||1,i=run.image||1,st=run.steps||0,sp=run.step||0;
+  const frac=st?((i-1)+sp/st)/n:0;$('nowbar').style.width=Math.round(frac*100)+'%';
+  const el=(Date.now()/1000-run.started);const eta=frac>0.03?el/frac-el:null;
+  $('nowtitle').textContent=`${run.kind=='image'?'Generating':run.kind=='edit'?'Editing':'Cutting out'} ${n>1?`image ${i} of ${n}`:''}`;
+  $('nowtxt').textContent=(st?`step ${sp} of ${st} · `:'')+(sp==0&&i==1?'loading model… ':'')+`${fmt(el)} so far`+(eta?` · about ${fmt(eta)} left`:'')+(q?` · ${q} more queued`:'');
+  if(run.preview){const u=fileURL(run.preview)+'&t='+run.preview_t;if($('nowimg').dataset.u!=u){$('nowimg').src=u;$('nowimg').dataset.u=u}$('nowimg').style.display='block'}else $('nowimg').style.display='none'}
  const act=j.filter(x=>x.status=='queued'||x.status=='running').length;$('qbadge').textContent=act?`${act} job(s) working…`:'idle';
  $('jobs').innerHTML=j.slice(0,12).map(x=>`<div class="job"><span class="st ${x.status}">${x.status}</span> ${x.kind} · ${x.outputs.length} output(s)
   ${x.status=='queued'||x.status=='running'?`<button class="small" onclick="api('/api/cancel',{id:'${x.id}'})">cancel</button>`:''}

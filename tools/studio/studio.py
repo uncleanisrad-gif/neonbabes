@@ -171,7 +171,7 @@ class ZWorker:
                     break
         self.key = key
 
-    def run(self, payload):
+    def run(self, payload, job=None):
         self.proc.stdin.write(json.dumps(payload) + "\n")
         self.proc.stdin.flush()
         while True:
@@ -180,7 +180,18 @@ class ZWorker:
                 raise RuntimeError("image worker stopped")
             if line.startswith("{"):
                 self.last = time.time()
-                return json.loads(line)
+                r = json.loads(line)
+                if "progress" in r:
+                    if job is not None:
+                        job["step"], job["steps"] = r["progress"], r["total"]
+                        if r.get("preview_error") and not job.get("_pe"):
+                            job["_pe"] = 1
+                            job["log"].append("live preview unavailable: " + r["preview_error"])
+                        if r.get("preview"):
+                            job["preview"] = str(Path(r["preview"]).relative_to(ROOT))
+                            job["preview_t"] = time.time()
+                    continue
+                return r
 
 
 ZW = ZWorker()
@@ -225,13 +236,38 @@ def sidecar(path, data):
 
 
 def run_cmd(job, argv, cwd, timeout=7200):
+    """Run a tool under the GPU lock; mflux's own 'N/M' progress output updates the job's step counter."""
     job["log"].append("$ " + " ".join(Path(str(a)).name if i == 0 else str(a) for i, a in enumerate(argv))[:400])
+    tail = []
     with GpuLock():
-        r = subprocess.run([str(a) for a in argv], cwd=cwd, env=env(), capture_output=True, text=True,
-                           timeout=timeout)
-    if r.returncode != 0:
-        raise RuntimeError((r.stderr or r.stdout)[-1500:])
-    return r.stdout
+        p = subprocess.Popen([str(a) for a in argv], cwd=cwd, env=env(), stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, bufsize=1)
+        job["_proc"] = p
+        buf = ""
+        t0 = time.time()
+        while True:
+            ch = p.stdout.read(1)
+            if not ch:
+                break
+            if ch in "\r\n":
+                m = re.search(r"(\d+)/(\d+) \[", buf)
+                if m:
+                    job["step"], job["steps"] = int(m.group(1)), int(m.group(2))
+                elif buf.strip():
+                    tail = (tail + [buf])[-40:]
+                buf = ""
+            else:
+                buf += ch
+            if time.time() - t0 > timeout:
+                p.kill()
+                raise RuntimeError("timed out")
+        p.wait()
+        job.pop("_proc", None)
+    if p.returncode != 0:
+        if job.get("cancel"):
+            raise RuntimeError("cancelled")
+        raise RuntimeError("\n".join(tail)[-1500:])
+    return "\n".join(tail)
 
 
 # ---------------------------------------------------------------- job kinds
@@ -253,12 +289,14 @@ def job_image(job):
             break
         seed = seed0 + i
         out = new_name(s.get("category", "img"), ".png")
+        job["image"], job["count"], job["step"], job["steps"] = i + 1, count, 0, steps
         t0 = time.time()
         if eng.get("persistent") and not init:
             with LOCK, GpuLock():
                 ZW.ensure(eng_name, eng, lset, job)
                 r = ZW.run({"prompt": prompt, "seed": seed, "width": w, "height": h, "output": str(out),
-                            "steps": steps, "negative": neg if eng.get("guidance") is not None else None})
+                            "steps": steps, "negative": neg if eng.get("guidance") is not None else None,
+                            "preview": str(day_dir() / f".preview_{job['id']}.jpg")}, job)
             if not r.get("ok"):
                 raise RuntimeError(r.get("error", "generation failed"))
         else:
@@ -278,6 +316,7 @@ def job_image(job):
                 "seconds": round(time.time() - t0, 1), "created": datetime.now().isoformat(timespec="seconds")}
         sidecar(out, meta)
         job["outputs"].append(str(out.relative_to(ROOT)))
+        job["preview"], job["preview_t"] = str(out.relative_to(ROOT)), time.time()
         job["log"].append(f"image {i + 1}/{count} done in {meta['seconds']} s (seed {seed})")
 
 
@@ -331,13 +370,15 @@ def worker():
             job["status"], job["error"] = "failed", str(e)[-1500:]
             job["log"].append(traceback.format_exc()[-800:])
         job["finished"] = time.time()
+        for f in OUT.glob(f"*/.preview_{jid}.jpg*"):
+            f.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- gallery
 def gallery(limit=400):
     items = []
     for f in sorted(OUT.rglob("*"), key=lambda p: p.stat().st_mtime, reverse=True):
-        if f.suffix.lower() not in (".png", ".jpg"):
+        if f.suffix.lower() not in (".png", ".jpg") or f.name.startswith(".") or "uploads" in f.parts:
             continue
         meta = {}
         side = Path(str(f) + ".json")
@@ -431,7 +472,8 @@ class H(BaseHTTPRequestHandler):
                 p = presets()
                 return self.send(200, {"presets": p, "loras": loras()})
             if u.path == "/api/jobs":
-                return self.send(200, [dict(JOBS[j], log=JOBS[j]["log"][-12:]) for j in ORDER[-60:]][::-1])
+                return self.send(200, [{k: v for k, v in dict(JOBS[j], log=JOBS[j]["log"][-12:]).items() if not k.startswith("_")}
+                                      for j in ORDER[-60:]][::-1])
             if u.path == "/api/gallery":
                 return self.send(200, gallery())
             if u.path == "/api/prompt":
@@ -470,6 +512,9 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"id": jid})
             if u.path == "/api/cancel":
                 JOBS[body["id"]]["cancel"] = True
+                proc = JOBS[body["id"]].get("_proc")
+                if proc and proc.poll() is None:
+                    proc.terminate()
                 return self.send(200, {"ok": True})
             if u.path == "/api/star":
                 return self.send(200, {"starred": toggle_star(body["path"])})

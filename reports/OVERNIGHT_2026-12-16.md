@@ -171,3 +171,9 @@ concept 30, turnaround 0, shape 15, proportions 10, texture 5, rig 0, motion 5, 
   TRELLIS.2 with our cutout (H-018, StdGEN A-pose, 1024_cascade, shape only): 189 s, real full-body shape
   (0.68 x 0.22 x 1.0, 3.07 M tris): clean A-pose, readable hair/bust/dress/slit; shards at dress edges, one fused
   mesh (no separate parts). Best local character shape so far. reports/characters/trellis2_apose/H-018/clay_sheet.png
+- 10:25 hourly. Battery: hero/npc/mob/boss 25 each (100/400), boss sheet 001-025 done; queue rotates with bridge jobs
+  under the GPU lock. Turnaround H-018 front done (523 s, Qwen-Image-Edit-2511 q8); side running. TRELLIS.2 H-018
+  shape done (189 s, see 10:35 entry above was written early: real time ~10:20); H-003 queued. Downloads: z-image
+  modern-anime finetune 3.5 GB complete; StdGEN 2.2 GB of ~22 GB; UniRig and flat-colour-anime still fetching.
+  Disk 313 GB free. Astra review verified; owner decision on templates pending, no fixes applied yet.
+  Scores unchanged (new shape not owner-reviewed).
